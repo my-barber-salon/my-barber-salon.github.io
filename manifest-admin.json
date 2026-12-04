@@ -1,0 +1,22 @@
+{
+  "id": "./admin.html",
+  "name": "إدارة صالون الحلاقة",
+  "short_name": "إدارة الصالون",
+  "description": "لوحة تحكم صاحب الصالون لإدارة المواعيد والخدمات والإيرادات",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./assets/icon-admin.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

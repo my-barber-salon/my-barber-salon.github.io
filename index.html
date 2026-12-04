@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#121212" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="description" content="احجز موعد الحلاقة بسهولة بدون انتظار" />
+    <meta property="og:title" content="حجز مواعيد صالون الحلاقة" />
+    <meta
+      property="og:description"
+      content="اختر خدماتك واحجز موعدك مباشرة أونلاين"
+    />
+    <meta property="og:type" content="website" />
+    <title>حجز المواعيد</title>
+
+    <!-- أيقونة التطبيق وملف PWA للزبون -->
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="assets/icon-client.svg" />
+    <link rel="apple-touch-icon" href="assets/icon-client.svg" />
+
+    <!-- خط Cairo العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- أيقونات Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- ملف التنسيقات -->
+    <link rel="stylesheet" href="css/style.css?v=3" />
+  </head>
+  <body>
+    <!-- شاشة الترحيب السريعة (تتحدث تلقائياً بالكامل من لوحة الأدمن) -->
+    <div id="splash-screen" class="splash-screen">
+      <div class="splash-logo" id="splash-logo-wrap">
+        <i class="fa-solid fa-scissors"></i>
+      </div>
+      <h2 class="splash-title" id="splash-salon-name"></h2>
+      <p class="splash-sub" id="splash-subtitle">جاري التحميل...</p>
+      <div class="splash-bar"></div>
+    </div>
+
+    <!-- تطبيق فوري للاسم والشعار المحفوظين بدون أي وميض -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem("barber_salon_branding_v1");
+          if (!raw) return;
+          var data = JSON.parse(raw);
+          if (data.salonName) {
+            document.title = data.salonName;
+            var nameEl = document.getElementById("splash-salon-name");
+            if (nameEl) nameEl.textContent = data.salonName;
+          }
+          if (data.splashSubtitle) {
+            var subEl = document.getElementById("splash-subtitle");
+            if (subEl) subEl.textContent = data.splashSubtitle;
+          }
+          if (data.logoUrl) {
+            var logoWrap = document.getElementById("splash-logo-wrap");
+            if (logoWrap) {
+              var img = document.createElement("img");
+              img.src = data.logoUrl;
+              img.alt = data.salonName || "";
+              img.onerror = function () {
+                logoWrap.innerHTML = '<i class="fa-solid fa-scissors"></i>';
+              };
+              logoWrap.innerHTML = "";
+              logoWrap.appendChild(img);
+            }
+          }
+        } catch (_) {}
+      })();
+    </script>
+
+    <!-- حاوية الإشعارات المنبثقة (Toast) -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- شاشة التحميل -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+      <div class="loader-box">
+        <i class="fa-solid fa-scissors fa-spin"></i>
+        <p>جاري التحميل...</p>
+      </div>
+    </div>
+
+    <!-- ==========================================
+       1. شاشة تسجيل الدخول وإنشاء الحساب
+  =========================================== -->
+    <section id="auth-section" class="auth-section">
+      <div class="barber-pole-strip"></div>
+
+      <div class="auth-container">
+        <div class="auth-brand">
+          <div class="auth-logo-circle" id="auth-logo-wrap">
+            <i class="fa-solid fa-scissors"></i>
+          </div>
+          <h1 id="auth-salon-name"></h1>
+          <p id="auth-salon-tagline"></p>
+        </div>
+
+        <!-- التبديل بين الدخول وحساب جديد -->
+        <div class="auth-tabs">
+          <button
+            type="button"
+            class="auth-tab-btn active"
+            data-auth-tab="login"
+          >
+            تسجيل الدخول
+          </button>
+          <button type="button" class="auth-tab-btn" data-auth-tab="register">
+            حساب جديد
+          </button>
+        </div>
+
+        <!-- نموذج تسجيل الدخول -->
+        <form id="login-form" class="auth-form active">
+          <div class="input-group">
+            <label for="login-phone"
+              ><i class="fa-solid fa-phone"></i> رقم الموبايل</label
+            >
+            <input
+              type="tel"
+              id="login-phone"
+              placeholder="مثال: 0933123456"
+              required
+              dir="ltr"
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="login-password"
+              ><i class="fa-solid fa-lock"></i> كلمة المرور</label
+            >
+            <input
+              type="password"
+              id="login-password"
+              placeholder="أدخل كلمة المرور"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn-primary btn-full">
+            <i class="fa-solid fa-right-to-bracket"></i> دخول
+          </button>
+        </form>
+
+        <!-- نموذج إنشاء حساب جديد -->
+        <form id="register-form" class="auth-form">
+          <div class="input-group">
+            <label for="reg-name"
+              ><i class="fa-solid fa-user"></i> الاسم الكامل</label
+            >
+            <input
+              type="text"
+              id="reg-name"
+              placeholder="الاسم والكنية"
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="reg-phone"
+              ><i class="fa-solid fa-phone"></i> رقم الموبايل</label
+            >
+            <input
+              type="tel"
+              id="reg-phone"
+              placeholder="مثال: 0933123456"
+              required
+              dir="ltr"
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="reg-password"
+              ><i class="fa-solid fa-lock"></i> كلمة المرور (6 أحرف على
+              الأقل)</label
+            >
+            <input
+              type="password"
+              id="reg-password"
+              placeholder="اختر كلمة مرور قوية"
+              minlength="6"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn-primary btn-full">
+            <i class="fa-solid fa-user-plus"></i> إنشاء الحساب
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==========================================
+       2. شاشة الحظر (تظهر فقط إذا حظره الأدمن)
+  =========================================== -->
+    <section id="blocked-section" class="blocked-section hidden">
+      <div class="blocked-card">
+        <i class="fa-solid fa-ban"></i>
+        <h2>تم إيقاف حسابك مؤقتاً</h2>
+        <p>
+          عذراً، لا يمكنك إجراء حجوزات جديدة حالياً. يرجى التواصل مع إدارة
+          الصالون للاستفسار.
+        </p>
+        <a
+          id="blocked-whatsapp-btn"
+          href="#"
+          target="_blank"
+          class="btn-whatsapp btn-full"
+        >
+          <i class="fa-brands fa-whatsapp"></i> تواصل مع الصالون
+        </a>
+        <button
+          type="button"
+          id="blocked-logout-btn"
+          class="btn-outline btn-full"
+        >
+          تسجيل الخروج
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+       3. التطبيق الرئيسي للزبون
+  =========================================== -->
+    <div id="main-app" class="main-app hidden">
+      <!-- الشريط المزخرف بألوان صالون الحلاقة -->
+      <div class="barber-pole-strip"></div>
+
+      <!-- الهيدر الديناميكي (يتعدل بالكامل من لوحة الأدمن) -->
+      <header id="app-header" class="app-header">
+        <div class="header-bg-icons">
+          <i class="fa-solid fa-scissors bg-icon-1"></i>
+          <i class="fa-solid fa-chair bg-icon-2"></i>
+          <i class="fa-solid fa-wind bg-icon-3"></i>
+        </div>
+
+        <div class="header-content">
+          <div class="salon-identity">
+            <div class="salon-logo" id="salon-logo-wrap">
+              <i class="fa-solid fa-scissors"></i>
+            </div>
+            <div class="salon-titles">
+              <h1 id="salon-name"></h1>
+              <p id="salon-tagline"></p>
+            </div>
+          </div>
+
+          <div class="header-status-row">
+            <span id="salon-status-badge" class="status-badge status-open">
+              <i class="fa-solid fa-circle"></i> مفتوح للحجز
+            </span>
+            <span id="header-hours" class="hours-pill">
+              <i class="fa-regular fa-clock"></i> --
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- شريط الإعلانات والعروض (يظهر عند تفعيله من الأدمن) -->
+      <div id="announcement-bar" class="announcement-bar hidden">
+        <i class="fa-solid fa-bullhorn"></i>
+        <span id="announcement-text"></span>
+      </div>
+
+      <!-- المحتوى المتغير حسب التبويب -->
+      <main class="app-content">
+        <!-- ========= التبويب 1: الرئيسية والخدمات ========= -->
+        <section id="tab-services" class="tab-panel active">
+          <div class="section-header">
+            <div>
+              <h2><i class="fa-solid fa-scissors"></i> خدمات الصالون</h2>
+              <p class="section-sub">
+                اختر خدمة أو أكثر وسنحسب لك الوقت والسعر تلقائياً
+              </p>
+            </div>
+            <span id="selected-count-badge" class="count-pill hidden"
+              >0 مختارة</span
+            >
+          </div>
+
+          <!-- تنبيه في حال إغلاق الحجز مؤقتاً من الأدمن -->
+          <div id="booking-closed-alert" class="closed-alert hidden">
+            <i class="fa-solid fa-door-closed"></i>
+            <div>
+              <strong>الحجز متوقف حالياً</strong>
+              <p>
+                الصالون مغلق لاستقبال الحجوزات في الوقت الحالي، يرجى المحاولة
+                لاحقاً.
+              </p>
+            </div>
+          </div>
+
+          <!-- قائمة الخدمات (تتعبى ديناميكياً من Firebase) -->
+          <div id="services-list" class="services-grid"></div>
+        </section>
+
+        <!-- ========= التبويب 2: مواعيدي ========= -->
+        <section id="tab-bookings" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2><i class="fa-regular fa-calendar-check"></i> مواعيدي</h2>
+              <p class="section-sub">
+                تابع حالة حجزك الحالي وسجل زياراتك السابقة
+              </p>
+            </div>
+          </div>
+
+          <h3 class="subsection-title">الموعد القادم</h3>
+          <div id="active-booking-container" class="bookings-list">
+            <div class="empty-state">
+              <i class="fa-solid fa-chair"></i>
+              <p>لا يوجد لديك موعد محجوز حالياً</p>
+              <button type="button" class="btn-outline-gold" data-go-services>
+                احجز موعدك الآن
+              </button>
+            </div>
+          </div>
+
+          <h3 class="subsection-title">السجل السابق</h3>
+          <div id="past-bookings-container" class="bookings-list">
+            <div class="empty-state compact">
+              <p>لا توجد حجوزات سابقة بعد</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========= التبويب 3: حسابي ومعلومات الصالون ========= -->
+        <section id="tab-profile" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2><i class="fa-regular fa-user"></i> حسابي والصالون</h2>
+            </div>
+          </div>
+
+          <!-- بطاقة بيانات المستخدم -->
+          <div class="card profile-card">
+            <div class="profile-avatar">
+              <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <div class="profile-details">
+              <h3 id="profile-name">اسم الزبون</h3>
+              <p id="profile-phone" dir="ltr">09xxxxxxxx</p>
+            </div>
+            <button
+              type="button"
+              id="open-edit-profile-btn"
+              class="icon-btn"
+              title="تعديل البيانات"
+            >
+              <i class="fa-solid fa-pen"></i>
+            </button>
+          </div>
+
+          <!-- بطاقة معلومات الصالون (تتعدل من لوحة الأدمن) -->
+          <div class="card salon-info-card">
+            <h3 class="card-title">
+              <i class="fa-solid fa-store"></i> معلومات الصالون
+            </h3>
+
+            <ul class="info-list">
+              <li>
+                <i class="fa-solid fa-location-dot"></i>
+                <div>
+                  <span class="info-label">العنوان</span>
+                  <strong id="info-address">يُحدد من لوحة التحكم</strong>
+                </div>
+              </li>
+              <li>
+                <i class="fa-regular fa-clock"></i>
+                <div>
+                  <span class="info-label">ساعات الدوام</span>
+                  <strong id="info-hours">--</strong>
+                </div>
+              </li>
+              <li>
+                <i class="fa-regular fa-calendar-xmark"></i>
+                <div>
+                  <span class="info-label">يوم العطلة الأسبوعية</span>
+                  <strong id="info-offdays">--</strong>
+                </div>
+              </li>
+            </ul>
+
+            <div class="contact-actions">
+              <a id="btn-call-salon" href="tel:" class="btn-contact btn-call">
+                <i class="fa-solid fa-phone"></i> اتصال
+              </a>
+              <a
+                id="btn-wa-salon"
+                href="#"
+                target="_blank"
+                class="btn-contact btn-whatsapp"
+              >
+                <i class="fa-brands fa-whatsapp"></i> واتساب
+              </a>
+              <a
+                id="btn-map-salon"
+                href="#"
+                target="_blank"
+                class="btn-contact btn-map"
+              >
+                <i class="fa-solid fa-map-location-dot"></i> الموقع
+              </a>
+            </div>
+          </div>
+
+          <!-- زر تسجيل الخروج -->
+          <button
+            type="button"
+            id="logout-btn"
+            class="btn-danger-outline btn-full"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
+          </button>
+        </section>
+      </main>
+
+      <!-- الشريط السفلي العائم لملخص الخدمات المختارة -->
+      <div id="booking-bar" class="booking-bar hidden">
+        <div class="booking-bar-info">
+          <span class="bar-duration"
+            ><i class="fa-regular fa-clock"></i>
+            <strong id="total-duration">0</strong> دقيقة</span
+          >
+          <span class="bar-price"
+            ><strong id="total-price">0</strong>
+            <span class="currency-label">ل.س</span></span
+          >
+        </div>
+        <button type="button" id="open-booking-modal-btn" class="btn-primary">
+          اختر الموعد <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </div>
+
+      <!-- شريط التنقل السفلي الثابت (Bottom Nav) -->
+      <nav id="bottom-nav" class="bottom-nav">
+        <button type="button" class="nav-item active" data-tab="tab-services">
+          <i class="fa-solid fa-scissors"></i>
+          <span>الخدمات</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="tab-bookings">
+          <i class="fa-regular fa-calendar-check"></i>
+          <span>مواعيدي</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="tab-profile">
+          <i class="fa-regular fa-user"></i>
+          <span>حسابي</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==========================================
+       4. نافذة اختيار التاريخ والوقت (Booking Modal)
+  =========================================== -->
+    <div id="booking-modal" class="modal-overlay hidden">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3><i class="fa-regular fa-calendar-plus"></i> حدد موعد الحلاقة</h3>
+          <button type="button" id="close-booking-modal" class="close-btn">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-summary-box">
+            <div id="modal-services-summary" class="summary-services"></div>
+            <div class="summary-totals">
+              <span
+                ><i class="fa-regular fa-clock"></i> المدة:
+                <strong id="modal-total-duration">0</strong> دقيقة</span
+              >
+              <span
+                ><i class="fa-solid fa-tag"></i> الإجمالي:
+                <strong id="modal-total-price">0</strong>
+                <span class="currency-label">ل.س</span></span
+              >
+            </div>
+          </div>
+
+          <div class="booking-step">
+            <h4>1. اختر اليوم</h4>
+            <div id="dates-strip" class="dates-strip"></div>
+          </div>
+
+          <div class="booking-step">
+            <div class="step-title-row">
+              <h4>2. اختر الوقت المتاح</h4>
+              <div class="slot-legend">
+                <span class="dot available"></span> متاح
+                <span class="dot booked"></span> محجوز
+              </div>
+            </div>
+            <div id="time-slots-grid" class="time-slots-grid">
+              <p class="slots-hint">اختر يوماً لعرض الأوقات المتاحة</p>
+            </div>
+          </div>
+
+          <div class="booking-step">
+            <h4>3. ملاحظة للحلاق (اختياري)</h4>
+            <textarea
+              id="booking-notes"
+              rows="2"
+              placeholder="مثال: قصة خفيفة، أو حلاقة طفل..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            id="confirm-booking-btn"
+            class="btn-primary btn-full"
+            disabled
+          >
+            <i class="fa-solid fa-check-double"></i> تأكيد الحجز
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+       5. نافذة تعديل بيانات الحساب
+  =========================================== -->
+    <div id="edit-profile-modal" class="modal-overlay hidden">
+      <div class="modal-sheet compact-sheet">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-user-pen"></i> تعديل بياناتي</h3>
+          <button type="button" id="close-edit-profile-modal" class="close-btn">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form id="edit-profile-form" class="modal-body">
+          <div class="input-group">
+            <label for="edit-name">الاسم الكامل</label>
+            <input type="text" id="edit-name" required />
+          </div>
+          <div class="input-group">
+            <label for="edit-phone">رقم الموبايل للتواصل</label>
+            <input type="tel" id="edit-phone" dir="ltr" required />
+          </div>
+          <button type="submit" class="btn-primary btn-full">
+            حفظ التعديلات
+          </button>
+        </form>
+      </div>
+    </div>
+    <script type="module" src="js/client.js?v=3"></script>
+    <!-- ربط ملف الجافاسكربت الرئيسي للزبون -->
+    <!-- ربط ملف الجافاسكربت الرئيسي للزبون -->
+    <script type="module" src="js/client.js?v=3"></script>
+
+    <!-- تفعيل PWA Service Worker -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
