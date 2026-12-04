@@ -1,0 +1,22 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.my_barber_salon.twa",
+      "sha256_cert_fingerprints": [
+        "DE:E1:7B:71:3B:33:62:CE:92:96:60:D2:B3:FE:1A:4F:14:4C:7F:CA:A9:00:06:34:8E:27:35:7E:E8:10:D4:00"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.my_barber_salon.twa",
+      "sha256_cert_fingerprints": [
+        "A3:4E:FD:03:0F:92:7F:D2:37:22:E6:7B:D2:EA:3B:90:38:42:A7:49:DD:BD:CF:D2:27:7F:42:6A:3A:C9:B9:07"
+      ]
+    }
+  }
+]
