@@ -1929,3 +1929,36 @@ select {
   height: 100%;
   object-fit: cover;
 }
+/* ==========================================
+   الترحيب بالأدمن + البحث السريع بالمواعيد + زر التذكير
+=========================================== */
+
+/* جملة الترحيب للأدمن بالشريط العلوي */
+.topbar-greeting {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  margin-top: 2px;
+}
+
+/* خانة البحث السريع داخل جدول المواعيد */
+.bookings-search-wrap {
+  flex: 1;
+  min-width: 210px;
+}
+
+.bookings-search-wrap .search-box {
+  width: 100%;
+}
+
+/* زر إرسال تذكير واتساب جاهز */
+.btn-sm.remind {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.btn-sm.remind:hover {
+  background: rgba(16, 185, 129, 0.25);
+}

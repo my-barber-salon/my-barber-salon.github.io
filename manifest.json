@@ -1,10 +1,10 @@
 {
-  "id": "./index.html",
+  "id": "/index.html",
   "name": "صالون سليمان أبوحسن",
   "short_name": "صالون الحلاقة",
   "description": "تطبيق حجز مواعيد الحلاقة بسهولة بدون انتظار",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#121212",
@@ -13,13 +13,13 @@
   "lang": "ar",
   "icons": [
     {
-      "src": "./assets/icon-client.png",
+      "src": "/assets/icon-client.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/icon-client.png",
+      "src": "/assets/icon-client.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

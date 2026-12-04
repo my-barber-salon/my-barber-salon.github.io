@@ -42,7 +42,7 @@
     />
 
     <!-- ملف التنسيقات -->
-    <link rel="stylesheet" href="css/style.css?v=3" />
+    <link rel="stylesheet" href="css/style.css?v=4" />
   </head>
   <body>
     <!-- شاشة الترحيب السريعة (تتحدث تلقائياً بالكامل من لوحة الأدمن) -->
@@ -100,8 +100,8 @@
     </div>
 
     <!-- ==========================================
-       1. شاشة تسجيل الدخول وإنشاء الحساب
-  =========================================== -->
+         1. شاشة تسجيل الدخول وإنشاء الحساب
+    =========================================== -->
     <section id="auth-section" class="auth-section">
       <div class="barber-pole-strip"></div>
 
@@ -209,8 +209,8 @@
     </section>
 
     <!-- ==========================================
-       2. شاشة الحظر (تظهر فقط إذا حظره الأدمن)
-  =========================================== -->
+         2. شاشة الحظر (تظهر فقط إذا حظره الأدمن)
+    =========================================== -->
     <section id="blocked-section" class="blocked-section hidden">
       <div class="blocked-card">
         <i class="fa-solid fa-ban"></i>
@@ -238,8 +238,8 @@
     </section>
 
     <!-- ==========================================
-       3. التطبيق الرئيسي للزبون
-  =========================================== -->
+         3. التطبيق الرئيسي للزبون
+    =========================================== -->
     <div id="main-app" class="main-app hidden">
       <!-- الشريط المزخرف بألوان صالون الحلاقة -->
       <div class="barber-pole-strip"></div>
@@ -284,6 +284,34 @@
       <main class="app-content">
         <!-- ========= التبويب 1: الرئيسية والخدمات ========= -->
         <section id="tab-services" class="tab-panel active">
+          <!-- شريط الترحيب بالاسم حسب الوقت -->
+          <div id="user-greeting-bar" class="user-greeting-bar hidden">
+            <div class="user-greeting-text">
+              <i class="fa-solid fa-hand-sparkles"></i>
+              <span id="user-greeting-label">أهلاً بك</span>
+            </div>
+          </div>
+
+          <!-- بطاقة الموعد القادم المختصرة -->
+          <button
+            type="button"
+            id="home-booking-banner"
+            class="home-booking-banner hidden"
+          >
+            <div class="home-booking-left">
+              <div class="home-booking-icon">
+                <i class="fa-regular fa-calendar-check"></i>
+              </div>
+              <div class="home-booking-info">
+                <span class="home-booking-title" id="home-booking-status"
+                  >موعدك القادم</span
+                >
+                <span class="home-booking-meta" id="home-booking-meta"></span>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-left home-booking-arrow"></i>
+          </button>
+
           <div class="section-header">
             <div>
               <h2><i class="fa-solid fa-scissors"></i> خدمات الصالون</h2>
@@ -459,6 +487,7 @@
         <button type="button" class="nav-item" data-tab="tab-bookings">
           <i class="fa-regular fa-calendar-check"></i>
           <span>مواعيدي</span>
+          <span id="nav-bookings-dot" class="nav-dot hidden"></span>
         </button>
         <button type="button" class="nav-item" data-tab="tab-profile">
           <i class="fa-regular fa-user"></i>
@@ -468,8 +497,8 @@
     </div>
 
     <!-- ==========================================
-       4. نافذة اختيار التاريخ والوقت (Booking Modal)
-  =========================================== -->
+         4. نافذة اختيار التاريخ والوقت (Booking Modal)
+    =========================================== -->
     <div id="booking-modal" class="modal-overlay hidden">
       <div class="modal-sheet">
         <div class="modal-header">
@@ -537,8 +566,8 @@
     </div>
 
     <!-- ==========================================
-       5. نافذة تعديل بيانات الحساب
-  =========================================== -->
+         5. نافذة تعديل بيانات الحساب
+    =========================================== -->
     <div id="edit-profile-modal" class="modal-overlay hidden">
       <div class="modal-sheet compact-sheet">
         <div class="modal-header">
@@ -562,10 +591,9 @@
         </form>
       </div>
     </div>
-    <script type="module" src="js/client.js?v=3"></script>
+
     <!-- ربط ملف الجافاسكربت الرئيسي للزبون -->
-    <!-- ربط ملف الجافاسكربت الرئيسي للزبون -->
-    <script type="module" src="js/client.js?v=3"></script>
+    <script type="module" src="js/client.js?v=4"></script>
 
     <!-- تفعيل PWA Service Worker -->
     <script>

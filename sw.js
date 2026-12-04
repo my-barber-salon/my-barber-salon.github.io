@@ -1,21 +1,20 @@
-const CACHE_NAME = "barber-salon-v1";
+const CACHE_NAME = "barber-salon-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
-  "./css/style.css?v=3",
-  "./css/admin.css?v=3",
+  "./css/style.css?v=4",
+  "./css/admin.css?v=4",
   "./js/firebase-config.js",
   "./js/auth.js",
-  "./js/client.js?v=3",
-  "./js/admin.js?v=3",
+  "./js/client.js?v=4",
+  "./js/admin.js?v=4",
   "./manifest.json",
   "./manifest-admin.json",
-  "./assets/icon-client.svg",
-  "./assets/icon-admin.svg",
+  "./assets/icon-client.png",
+  "./assets/icon-admin.png",
 ];
 
-// التثبيت وتخزين الهيكل الأساسي
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -27,7 +26,6 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// التفعيل وحذف أي كاش قديم تلقائياً
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -43,7 +41,6 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// استراتيجية Network-First لملفات التطبيق فقط (تجاهل Firebase والروابط الخارجية)
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;

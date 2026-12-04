@@ -25,6 +25,9 @@ import {
   formatDateAr,
   timeToMinutes,
   formatTime12h,
+  getTimeGreeting,
+  getFirstName,
+  triggerHaptic,
   computeTimeSlots,
   showToast,
   toggleLoading,
@@ -55,11 +58,13 @@ const state = {
   profile: null,
   settings: { ...DEFAULT_SETTINGS },
   services: [],
+  servicesLoaded: false,
   selectedServiceIds: new Set(),
   myBookings: [],
   selectedDate: null,
   selectedSlot: null,
   isSubmittingBooking: false,
+  justLoggedIn: false,
   authReady: false,
   settingsReady: false,
   dayBookings: [],
@@ -80,6 +85,14 @@ const els = {
   authSection: document.getElementById("auth-section"),
   blockedSection: document.getElementById("blocked-section"),
   mainApp: document.getElementById("main-app"),
+
+  // Greeting & Home Booking Banner
+  userGreetingBar: document.getElementById("user-greeting-bar"),
+  userGreetingLabel: document.getElementById("user-greeting-label"),
+  homeBookingBanner: document.getElementById("home-booking-banner"),
+  homeBookingStatus: document.getElementById("home-booking-status"),
+  homeBookingMeta: document.getElementById("home-booking-meta"),
+  navBookingsDot: document.getElementById("nav-bookings-dot"),
 
   // Auth
   authLogoWrap: document.getElementById("auth-logo-wrap"),
@@ -167,21 +180,20 @@ function tryHideSplash() {
 function init() {
   initOfflineBanner();
 
-  // تطبيق فوري للهوية المحفوظة محلياً إذا كانت موجودة
   const cached = getBrandingCache();
   if (cached) {
     state.settings = { ...state.settings, ...cached };
     applySettingsToUI();
   }
 
+  // عرض بطاقات التحميل الهيكلية ريثما تصل الخدمات
+  renderServices();
+
   bindUIEvents();
   watchPublicSettings();
   watchPublicServices();
 
-  // حد أقصى لإخفاء شاشة الترحيب حتى لو كان النت بطيئاً
   setTimeout(hideSplashScreen, 2600);
-
-  // تحديث العدّاد التنازلي كل 30 ثانية تلقائياً
   setInterval(refreshCountdownsUI, 30000);
 
   subscribeAuth((user) => {
@@ -192,6 +204,7 @@ function init() {
       state.profile = null;
       state.myBookings = [];
       state.selectedServiceIds.clear();
+      state.justLoggedIn = false;
       showScreen("auth");
       toggleLoading(false);
       state.authReady = true;
@@ -215,6 +228,16 @@ function init() {
         } else {
           renderProfileUI();
           showScreen("app");
+
+          if (state.justLoggedIn) {
+            state.justLoggedIn = false;
+            const firstName = getFirstName(state.profile.fullName);
+            showToast(
+              firstName ? `أهلاً بعودتك يا ${firstName}!` : "أهلاً بعودتك!",
+              "success",
+            );
+          }
+
           if (!state.unsubMyBookings) {
             watchMyBookings(user.uid);
           }
@@ -310,6 +333,7 @@ function watchPublicServices() {
 
       list.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
       state.services = list;
+      state.servicesLoaded = true;
 
       const activeIds = new Set(list.map((s) => s.id));
       for (const id of Array.from(state.selectedServiceIds)) {
@@ -319,7 +343,11 @@ function watchPublicServices() {
       renderServices();
       updateBookingBar();
     },
-    (err) => console.error("Services error:", err),
+    (err) => {
+      console.error("Services error:", err);
+      state.servicesLoaded = true;
+      renderServices();
+    },
   );
 }
 
@@ -412,10 +440,28 @@ function applySettingsToUI() {
 }
 
 // ==========================================
-// 3. عرض الخدمات وحساب السعر والمدة الإجمالية
+// 3. عرض الخدمات (+ Skeleton Loading)
 // ==========================================
 function renderServices() {
   const currency = state.settings.currency || "ل.س";
+
+  if (!state.servicesLoaded) {
+    els.servicesList.innerHTML = Array.from({ length: 4 })
+      .map(
+        () => `
+        <div class="skeleton-card">
+          <div class="skeleton-icon"></div>
+          <div class="skeleton-lines">
+            <div class="skeleton-line w-60"></div>
+            <div class="skeleton-line w-85"></div>
+            <div class="skeleton-line w-40"></div>
+          </div>
+        </div>
+      `,
+      )
+      .join("");
+    return;
+  }
 
   if (!state.services.length) {
     els.servicesList.innerHTML = `
@@ -515,6 +561,7 @@ function openBookingModal() {
     return;
   }
 
+  triggerHaptic(15);
   els.modalServicesSummary.textContent = selected
     .map((s) => s.name)
     .join(" + ");
@@ -764,6 +811,7 @@ async function confirmBooking() {
       createdAt: serverTimestamp(),
     });
 
+    triggerHaptic([20, 40, 20]);
     state.selectedServiceIds.clear();
     renderServices();
     updateBookingBar();
@@ -787,7 +835,7 @@ async function confirmBooking() {
 }
 
 // ==========================================
-// 5. العدّاد التنازلي + إضافة الموعد للتقويم + تبويب مواعيدي
+// 5. العدّاد التنازلي + التقويم + بطاقة الرئيسية + مواعيدي
 // ==========================================
 function getBookingCountdown(dateStr, startTime) {
   if (!dateStr || !startTime) return { text: "", isSoon: false };
@@ -878,6 +926,32 @@ function watchMyBookings(uid) {
   );
 }
 
+function updateHomeBookingAndBadge(activeList) {
+  const nextBooking = activeList[0] || null;
+
+  // نقطة التنبيه على أيقونة "مواعيدي" بالشريط السفلي
+  if (els.navBookingsDot) {
+    els.navBookingsDot.classList.toggle("hidden", !nextBooking);
+    els.navBookingsDot.classList.toggle(
+      "confirmed",
+      Boolean(nextBooking && nextBooking.status === "confirmed"),
+    );
+  }
+
+  // بطاقة الموعد القادم المختصرة في الرئيسية
+  if (els.homeBookingBanner) {
+    if (!nextBooking) {
+      els.homeBookingBanner.classList.add("hidden");
+    } else {
+      const statusText =
+        STATUS_LABELS[nextBooking.status] || nextBooking.status;
+      els.homeBookingStatus.textContent = `موعدك القادم • ${statusText}`;
+      els.homeBookingMeta.textContent = `${formatDateAr(nextBooking.date)} — ${formatTime12h(nextBooking.startTime)}`;
+      els.homeBookingBanner.classList.remove("hidden");
+    }
+  }
+}
+
 function renderMyBookings() {
   const currency = state.settings.currency || "ل.س";
   const cleanWa = formatWhatsAppPhone(
@@ -890,6 +964,8 @@ function renderMyBookings() {
   const pastList = state.myBookings.filter(
     (b) => b.status !== "pending" && b.status !== "confirmed",
   );
+
+  updateHomeBookingAndBadge(activeList);
 
   if (!activeList.length) {
     els.activeBookingContainer.innerHTML = `
@@ -1061,12 +1137,23 @@ async function cancelBookingById(bookingId) {
 }
 
 // ==========================================
-// 6. بيانات الحساب والتنقل
+// 6. بيانات الحساب، شريط الترحيب، والتنقل
 // ==========================================
 function renderProfileUI() {
   if (!state.profile) return;
-  els.profileName.textContent = state.profile.fullName || "زبون";
+  const fullName = state.profile.fullName || "زبون";
+  const firstName = getFirstName(fullName);
+
+  els.profileName.textContent = fullName;
   els.profilePhone.textContent = state.profile.phone || "";
+
+  if (els.userGreetingBar && els.userGreetingLabel) {
+    const greeting = getTimeGreeting();
+    els.userGreetingLabel.innerHTML = firstName
+      ? `${greeting} يا <span class="user-greeting-name">${escapeHtml(firstName)}</span>`
+      : `${greeting}، أهلاً بك`;
+    els.userGreetingBar.classList.remove("hidden");
+  }
 }
 
 function switchTab(tabId) {
@@ -1086,6 +1173,7 @@ function switchTab(tabId) {
 function bindUIEvents() {
   els.authTabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
+      triggerHaptic(10);
       const mode = btn.dataset.authTab;
       els.authTabBtns.forEach((b) => b.classList.toggle("active", b === btn));
       els.loginForm.classList.toggle("active", mode === "login");
@@ -1096,11 +1184,12 @@ function bindUIEvents() {
   els.loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     toggleLoading(true);
+    state.justLoggedIn = true;
     try {
       await loginWithPhone(els.loginPhone.value, els.loginPassword.value);
       els.loginForm.reset();
-      showToast("أهلاً بعودتك!", "success");
     } catch (err) {
+      state.justLoggedIn = false;
       showToast(translateAuthError(err), "error");
       toggleLoading(false);
     }
@@ -1110,13 +1199,20 @@ function bindUIEvents() {
     e.preventDefault();
     toggleLoading(true);
     try {
+      const nameVal = els.regName.value.trim();
       await registerClient({
-        fullName: els.regName.value,
+        fullName: nameVal,
         phone: els.regPhone.value,
         password: els.regPassword.value,
       });
       els.registerForm.reset();
-      showToast("تم إنشاء حسابك بنجاح!", "success");
+      const firstName = getFirstName(nameVal);
+      showToast(
+        firstName
+          ? `أهلاً بك يا ${firstName}! تم إنشاء حسابك بنجاح`
+          : "تم إنشاء حسابك بنجاح!",
+        "success",
+      );
     } catch (err) {
       showToast(translateAuthError(err), "error");
       toggleLoading(false);
@@ -1146,8 +1242,18 @@ function bindUIEvents() {
   els.blockedLogoutBtn.addEventListener("click", handleLogout);
 
   els.navItems.forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    btn.addEventListener("click", () => {
+      triggerHaptic(12);
+      switchTab(btn.dataset.tab);
+    });
   });
+
+  if (els.homeBookingBanner) {
+    els.homeBookingBanner.addEventListener("click", () => {
+      triggerHaptic(12);
+      switchTab("tab-bookings");
+    });
+  }
 
   els.servicesList.addEventListener("click", (e) => {
     const card = e.target.closest(".service-card");
@@ -1157,6 +1263,7 @@ function bindUIEvents() {
       return;
     }
 
+    triggerHaptic(15);
     const id = card.dataset.serviceId;
     if (state.selectedServiceIds.has(id)) {
       state.selectedServiceIds.delete(id);
@@ -1176,6 +1283,7 @@ function bindUIEvents() {
   els.datesStrip.addEventListener("click", (e) => {
     const chip = e.target.closest(".date-chip");
     if (!chip || chip.disabled) return;
+    triggerHaptic(12);
     selectBookingDate(chip.dataset.date);
   });
 
@@ -1183,6 +1291,7 @@ function bindUIEvents() {
     const btn = e.target.closest(".slot-btn");
     if (!btn || btn.disabled) return;
 
+    triggerHaptic(15);
     state.selectedSlot = {
       startTime: btn.dataset.start,
       endTime: btn.dataset.end,
@@ -1204,12 +1313,14 @@ function bindUIEvents() {
     }
 
     if (e.target.closest("[data-go-services]")) {
+      triggerHaptic(12);
       switchTab("tab-services");
       return;
     }
 
     const rebookBtn = e.target.closest("[data-rebook-ids]");
     if (rebookBtn) {
+      triggerHaptic(15);
       const ids = rebookBtn.dataset.rebookIds.split(",").filter(Boolean);
       const validIds = ids.filter((id) =>
         state.services.some((s) => s.id === id),

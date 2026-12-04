@@ -22,6 +22,9 @@ import {
   getLocalDateStr,
   formatDateAr,
   formatTime12h,
+  getTimeGreeting,
+  getFirstName,
+  triggerHaptic,
   computeTimeSlots,
   showToast,
   toggleLoading,
@@ -48,6 +51,7 @@ import {
 // ==========================================
 const state = {
   user: null,
+  profile: null,
   settings: { ...DEFAULT_SETTINGS },
   services: [],
   bookings: [],
@@ -55,9 +59,11 @@ const state = {
   clients: [],
   filterDate: getLocalDateStr(),
   filterStatus: "all",
+  bookingSearch: "",
   revFromDate: getLocalDateStr(),
   revToDate: getLocalDateStr(),
   soundEnabled: true,
+  justLoggedIn: false,
   authReady: false,
   settingsReady: false,
   initialBookingsLoaded: false,
@@ -97,6 +103,7 @@ const els = {
   sidePendingBadge: document.getElementById("side-pending-badge"),
   mobPendingBadge: document.getElementById("mob-pending-badge"),
   topbarTitle: document.getElementById("topbar-title"),
+  adminGreeting: document.getElementById("admin-greeting"),
   topbarDate: document.getElementById("topbar-date"),
   quickToggleSalon: document.getElementById("quick-toggle-salon"),
   quickSalonStatusText: document.getElementById("quick-salon-status-text"),
@@ -119,6 +126,7 @@ const els = {
   pendingBookingsList: document.getElementById("pending-bookings-list"),
   quickDateBtns: document.querySelectorAll(".quick-date-btn"),
   filterDate: document.getElementById("filter-date"),
+  bookingSearchInput: document.getElementById("booking-search-input"),
   filterStatus: document.getElementById("filter-status"),
   bookingsDayLabel: document.getElementById("bookings-day-label"),
   adminBookingsList: document.getElementById("admin-bookings-list"),
@@ -194,6 +202,16 @@ function tryHideSplash() {
   }
 }
 
+function renderAdminGreeting() {
+  if (!els.adminGreeting) return;
+  const firstName = getFirstName(state.profile?.fullName);
+  const greeting = getTimeGreeting();
+  els.adminGreeting.textContent = firstName
+    ? `${greeting} يا ${firstName}`
+    : greeting;
+  els.adminGreeting.classList.remove("hidden");
+}
+
 function watchGeneralSettings() {
   onSnapshot(
     doc(db, "settings", "general"),
@@ -223,7 +241,6 @@ function watchGeneralSettings() {
 function init() {
   initOfflineBanner();
 
-  // تطبيق فوري للهوية المحفوظة محلياً قبل تحميل Firebase
   const cached = getBrandingCache();
   if (cached) {
     state.settings = { ...state.settings, ...cached };
@@ -253,6 +270,9 @@ function init() {
     state.user = user;
 
     if (!user) {
+      state.profile = null;
+      state.justLoggedIn = false;
+      if (els.adminGreeting) els.adminGreeting.classList.add("hidden");
       els.authSection.classList.remove("hidden");
       els.adminLayout.classList.add("hidden");
       toggleLoading(false);
@@ -273,6 +293,18 @@ function init() {
         state.authReady = true;
         tryHideSplash();
         return;
+      }
+
+      state.profile = profile;
+      renderAdminGreeting();
+
+      if (state.justLoggedIn) {
+        state.justLoggedIn = false;
+        const firstName = getFirstName(profile.fullName);
+        showToast(
+          firstName ? `أهلاً بعودتك يا ${firstName}!` : "أهلاً بعودتك!",
+          "success",
+        );
       }
 
       els.authSection.classList.add("hidden");
@@ -442,10 +474,7 @@ function triggerNewBookingAlert(booking) {
 
   showToast(msg, "warning");
   playNotificationSound();
-
-  if ("vibrate" in navigator) {
-    navigator.vibrate([250, 120, 250]);
-  }
+  triggerHaptic([250, 120, 250]);
 
   if ("Notification" in window && Notification.permission === "granted") {
     new Notification(`حجز جديد • ${state.settings.salonName || "الصالون"}`, {
@@ -543,13 +572,27 @@ function renderDashboard() {
   if (state.filterStatus !== "all") {
     dayList = dayList.filter((b) => b.status === state.filterStatus);
   }
+
+  // فلتر البحث السريع بالاسم أو الرقم
+  const q = (state.bookingSearch || "").trim().toLowerCase();
+  if (q) {
+    const qDigits = normalizePhone(q);
+    dayList = dayList.filter((b) => {
+      const nameMatch = (b.userName || "").toLowerCase().includes(q);
+      const phoneMatch =
+        (b.userPhone || "").toLowerCase().includes(q) ||
+        (qDigits && normalizePhone(b.userPhone || "").includes(qDigits));
+      return nameMatch || phoneMatch;
+    });
+  }
+
   dayList.sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
 
   if (!dayList.length) {
     els.adminBookingsList.innerHTML = `
       <div class="empty-box">
         <i class="fa-solid fa-chair"></i>
-        <p>لا توجد مواعيد مطابقة في هذا اليوم</p>
+        <p>${q ? "لا توجد مواعيد مطابقة للبحث في هذا اليوم" : "لا توجد مواعيد مطابقة في هذا اليوم"}</p>
       </div>
     `;
     return;
@@ -562,14 +605,21 @@ function renderDashboard() {
 
 function buildBookingCardHtml(b, showDate) {
   const currency = state.settings.currency || "ل.س";
+  const salonName = state.settings.salonName || DEFAULT_SETTINGS.salonName;
   const servicesHtml = (b.services || [])
     .map((s) => `<span class="b-tag">${escapeHtml(s.name)}</span>`)
     .join("");
 
   const cleanPhone = normalizePhone(b.userPhone);
   const waPhone = formatWhatsAppPhone(b.userPhone);
+  const dateLabel = formatDateAr(b.date);
+  const timeLabel = formatTime12h(b.startTime);
+
   const waText = encodeURIComponent(
-    `مرحباً ${b.userName || ""}، بخصوص موعدك في ${state.settings.salonName} بتاريخ ${b.date} الساعة ${formatTime12h(b.startTime)}`,
+    `مرحباً ${b.userName || ""}، بخصوص موعدك في ${salonName} بتاريخ ${b.date} الساعة ${timeLabel}`,
+  );
+  const remindText = encodeURIComponent(
+    `مرحباً ${b.userName || ""}، تذكير بموعدك في ${salonName} بتاريخ ${dateLabel} الساعة ${timeLabel}. بانتظارك!`,
   );
 
   let actionBtns = "";
@@ -594,6 +644,13 @@ function buildBookingCardHtml(b, showDate) {
         <i class="fa-solid fa-ban"></i> إلغاء
       </button>
     `;
+    if (cleanPhone) {
+      actionBtns += `
+        <a href="https://wa.me/${waPhone}?text=${remindText}" target="_blank" class="btn-sm remind">
+          <i class="fa-regular fa-bell"></i> تذكير بالموعد
+        </a>
+      `;
+    }
   } else {
     actionBtns += `
       <button type="button" class="btn-sm reject" data-action="delete-booking" data-id="${b.id}">
@@ -617,7 +674,7 @@ function buildBookingCardHtml(b, showDate) {
       <div class="b-card-head">
         <span class="b-time-badge">
           <i class="fa-regular fa-clock"></i>
-          ${showDate ? `${formatDateAr(b.date)} • ` : ""}${formatTime12h(b.startTime)} - ${formatTime12h(b.endTime)}
+          ${showDate ? `${dateLabel} • ` : ""}${timeLabel} - ${formatTime12h(b.endTime)}
         </span>
         <span class="b-status-pill ${b.status}">${STATUS_LABELS[b.status] || b.status}</span>
       </div>
@@ -647,6 +704,7 @@ async function updateBookingStatus(bookingId, newStatus) {
   const booking = state.bookings.find((b) => b.id === bookingId);
   if (!booking) return;
 
+  triggerHaptic(15);
   toggleLoading(true);
   try {
     await updateDoc(doc(db, "bookings", bookingId), {
@@ -858,6 +916,7 @@ function renderServicesAdmin() {
 }
 
 function openServiceModal(service = null) {
+  triggerHaptic(12);
   if (service) {
     els.serviceModalTitle.innerHTML = `<i class="fa-solid fa-pen"></i> تعديل الخدمة`;
     els.srvId.value = service.id;
@@ -1013,6 +1072,7 @@ function populateSettingsForm() {
 // 9. التنقل وربط كافة الأحداث
 // ==========================================
 function switchPanel(panelId) {
+  triggerHaptic(12);
   els.panels.forEach((p) => p.classList.toggle("active", p.id === panelId));
   els.sideLinks.forEach((btn) =>
     btn.classList.toggle("active", btn.dataset.panel === panelId),
@@ -1029,10 +1089,12 @@ function bindUIEvents() {
   els.loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     toggleLoading(true);
+    state.justLoggedIn = true;
     try {
       await loginWithPhone(els.adminPhone.value, els.adminPassword.value);
       els.loginForm.reset();
     } catch (err) {
+      state.justLoggedIn = false;
       showToast(translateAuthError(err), "error");
       toggleLoading(false);
     }
@@ -1076,6 +1138,7 @@ function bindUIEvents() {
   // أزرار وفلاتر تقارير الإيرادات (من تاريخ إلى تاريخ)
   els.revQuickBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
+      triggerHaptic(10);
       const now = new Date();
       const toStr = getLocalDateStr(now);
       let fromDt = new Date(now);
@@ -1108,6 +1171,7 @@ function bindUIEvents() {
 
   // زر التبديل السريع لحالة الحجز بالأعلى
   els.quickToggleSalon.addEventListener("click", async () => {
+    triggerHaptic(15);
     const nextState = !(state.settings.isBookingOpen !== false);
     try {
       await setDoc(
@@ -1126,6 +1190,7 @@ function bindUIEvents() {
 
   // زر تفعيل/اختبار صوت وإشعارات التنبيه
   els.soundToggleBtn.addEventListener("click", async () => {
+    triggerHaptic(12);
     if ("Notification" in window && Notification.permission === "default") {
       const perm = await Notification.requestPermission();
       state.soundEnabled = true;
@@ -1150,9 +1215,10 @@ function bindUIEvents() {
     }
   });
 
-  // فلاتر جدول اليوم
+  // فلاتر والبحث السريع في جدول اليوم
   els.quickDateBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
+      triggerHaptic(10);
       const d = new Date();
       if (btn.dataset.quickDate === "tomorrow") d.setDate(d.getDate() + 1);
       const dateStr = getLocalDateStr(d);
@@ -1168,6 +1234,13 @@ function bindUIEvents() {
     els.quickDateBtns.forEach((b) => b.classList.remove("active"));
     renderDashboard();
   });
+
+  if (els.bookingSearchInput) {
+    els.bookingSearchInput.addEventListener("input", () => {
+      state.bookingSearch = els.bookingSearchInput.value;
+      renderDashboard();
+    });
+  }
 
   els.filterStatus.addEventListener("change", () => {
     state.filterStatus = els.filterStatus.value;
@@ -1240,6 +1313,7 @@ function bindUIEvents() {
         createdAt: serverTimestamp(),
       });
 
+      triggerHaptic([15, 30, 15]);
       els.manualForm.reset();
       els.manualDate.value = getLocalDateStr();
       updateManualAvailableTimes();
@@ -1277,6 +1351,7 @@ function bindUIEvents() {
         reason: els.blockReason.value.trim(),
         createdAt: serverTimestamp(),
       });
+      triggerHaptic(15);
       els.blockReason.value = "";
       showToast("تم حظر الوقت بنجاح", "success");
     } catch (err) {
@@ -1341,6 +1416,7 @@ function bindUIEvents() {
         });
         showToast("تمت إضافة الخدمة الجديدة", "success");
       }
+      triggerHaptic(15);
       els.serviceModal.classList.add("hidden");
     } catch (err) {
       showToast(translateAuthError(err), "error");
@@ -1365,6 +1441,7 @@ function bindUIEvents() {
         (s) => s.id === toggleBtn.dataset.toggleService,
       );
       if (!srv) return;
+      triggerHaptic(12);
       try {
         await updateDoc(doc(db, "services", srv.id), {
           isActive: !(srv.isActive !== false),
@@ -1475,6 +1552,7 @@ function bindUIEvents() {
     try {
       await setDoc(doc(db, "settings", "general"), payload, { merge: true });
       saveBrandingCache(payload);
+      triggerHaptic([15, 30, 15]);
       showToast("تم حفظ الإعدادات وتحديث واجهة الزبون فوراً!", "success");
     } catch (err) {
       console.error("Save settings error:", err);
