@@ -2,14 +2,14 @@
    1. المتغيرات والأساسيات (Modern Dark Navy & Coral Red)
    ========================================== */
 :root {
-  --bg-color: #0f172a; /* كحلي ليلي غامق */
-  --bg-darker: #020617; /* كحلي شديد العتمة */
-  --bg-card: #1e293b; /* كحلي مائل للرمادي للبطاقات */
-  --accent: #ff4d5a; /* أحمر مرجاني حيوي */
-  --accent-hover: #e03541; /* مرجاني غامق */
+  --bg-color: #0f172a;
+  --bg-darker: #020617;
+  --bg-card: #1e293b;
+  --accent: #ff4d5a;
+  --accent-hover: #e03541;
   --accent-tint: rgba(255, 77, 90, 0.15);
-  --text-primary: #f8fafc; /* أبيض ناصع */
-  --text-secondary: #94a3b8; /* رمادي مزرق */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --white: #ffffff;
   --black: #000000;
@@ -78,12 +78,6 @@ img {
   }
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes pulse-accent {
   0%,
   100% {
@@ -94,11 +88,20 @@ img {
   }
 }
 
+@keyframes loading {
+  0% {
+    left: -50%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
 .hidden {
   display: none !important;
 }
 
-/* شاشة جاري التحميل */
+/* شاشة الترحيب السريعة */
 .splash-screen {
   position: fixed;
   inset: 0;
@@ -113,11 +116,16 @@ img {
     visibility 0.4s;
 }
 
+.splash-screen.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .splash-logo {
   font-size: 5rem;
   color: var(--accent);
   margin-bottom: 1.5rem;
-  transform: scale(1);
   animation: pulse-accent 2s infinite ease-in-out;
 }
 
@@ -162,16 +170,7 @@ img {
   animation: loading 1.5s infinite ease-in-out;
 }
 
-@keyframes loading {
-  0% {
-    left: -50%;
-  }
-  100% {
-    left: 100%;
-  }
-}
-
-/* شاشات تحميل المحتوى (Overlay) */
+/* شاشة التحميل Overlay */
 .loading-overlay {
   position: fixed;
   inset: 0;
@@ -198,7 +197,7 @@ img {
   margin-bottom: 1rem;
 }
 
-/* حاوية الإشعارات (Toasts) */
+/* الإشعارات المنبثقة (Toast) */
 .toast-container {
   position: fixed;
   top: 1.5rem;
@@ -223,8 +222,20 @@ img {
   animation: fadeIn 0.3s ease forwards;
 }
 
+.toast.success {
+  border-right-color: #10b981;
+}
+
+.toast.warning {
+  border-right-color: #f59e0b;
+}
+
+.toast.error {
+  border-right-color: #ef4444;
+}
+
 /* ==========================================
-   3. شاشة تسجيل الدخول والترحيب (Auth View)
+   3. شاشة تسجيل الدخول وشاشة الحظر
    ========================================== */
 .auth-section {
   min-height: 100vh;
@@ -244,8 +255,8 @@ img {
   background-image: url("../assets/images/auth-bg.jpg");
   background-size: cover;
   background-position: center;
-  opacity: 0.25;
-  filter: blur(4px) scale(1.05);
+  opacity: 0.28;
+  filter: blur(3px) scale(1.05);
   z-index: 1;
 }
 
@@ -253,7 +264,7 @@ img {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, transparent 40%, var(--bg-darker) 100%);
+  background: radial-gradient(circle, transparent 35%, var(--bg-darker) 100%);
 }
 
 .auth-container {
@@ -281,6 +292,13 @@ img {
   color: var(--white);
   box-shadow: 0 8px 30px rgba(255, 77, 90, 0.4);
   margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.auth-logo-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .auth-brand h1 {
@@ -296,7 +314,7 @@ img {
 }
 
 .auth-card {
-  background-color: rgba(30, 41, 59, 0.8);
+  background-color: rgba(30, 41, 59, 0.82);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -380,8 +398,58 @@ img {
   box-shadow: 0 0 0 4px rgba(255, 77, 90, 0.15);
 }
 
+/* شاشة الحظر */
+.blocked-section {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem;
+  background-color: var(--bg-darker);
+}
+
+.blocked-card {
+  background-color: var(--bg-card);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 28px;
+  padding: 2rem;
+  text-align: center;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+}
+
+.blocked-card > i {
+  font-size: 3.5rem;
+  color: #ef4444;
+  margin-bottom: 1rem;
+}
+
+.blocked-card h2 {
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+
+.blocked-card p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.blocked-card .btn-whatsapp {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 16px;
+  text-decoration: none;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
 /* ==========================================
-   4. الأزرار العامة والخاصة (Coral Buttons & Badges)
+   4. الأزرار العامة
    ========================================== */
 .btn-primary {
   background-color: var(--accent);
@@ -415,6 +483,22 @@ img {
   width: 100%;
 }
 
+.btn-outline {
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 0.8rem 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-outline:active {
+  background-color: rgba(255, 255, 255, 0.06);
+  transform: scale(0.97);
+}
+
 .btn-outline-accent {
   background-color: transparent;
   color: var(--accent);
@@ -439,6 +523,10 @@ img {
   padding: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
   transition: var(--transition);
 }
 
@@ -448,11 +536,11 @@ img {
 }
 
 /* ==========================================
-   5. الهيدر المودرن مع سلايدر الصور (Hero Header)
+   5. الهيدر المودرن مع سلايدر الصور
    ========================================== */
 .main-app {
   min-height: 100vh;
-  padding-bottom: 84px; /* لعدم تغطية الشريط السفلي */
+  padding-bottom: 104px;
 }
 
 .hero-header {
@@ -537,6 +625,12 @@ img {
   backdrop-filter: blur(6px);
 }
 
+.status-badge.status-closed {
+  background-color: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #f87171;
+}
+
 .status-badge i {
   font-size: 0.55rem;
   margin-left: 0.3rem;
@@ -574,6 +668,7 @@ img {
   color: var(--accent);
   box-shadow: var(--shadow-md);
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .salon-logo img {
@@ -596,7 +691,6 @@ img {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
-/* نقاط تقليب السلايدر العلوي */
 .hero-dots {
   display: flex;
   justify-content: center;
@@ -670,6 +764,13 @@ img {
   font-size: 0.85rem;
 }
 
+.subsection-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin: 1.25rem 0 0.75rem;
+}
+
 .count-pill {
   background-color: var(--accent);
   color: var(--white);
@@ -678,6 +779,62 @@ img {
   padding: 0.3rem 0.75rem;
   border-radius: 12px;
   animation: fadeIn 0.3s ease;
+}
+
+.closed-alert {
+  background-color: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 20px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+  color: #fca5a5;
+}
+
+.closed-alert i {
+  font-size: 1.5rem;
+  color: #ef4444;
+}
+
+.closed-alert strong {
+  display: block;
+  color: var(--white);
+  font-size: 0.95rem;
+}
+
+.closed-alert p {
+  font-size: 0.85rem;
+}
+
+.empty-state {
+  background-color: var(--bg-card);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.empty-state i {
+  font-size: 2.5rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+.empty-state p {
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.empty-state.compact {
+  padding: 1.25rem;
+}
+
+.empty-state.compact p {
+  margin-bottom: 0;
 }
 
 /* شريط ترحيب المستخدم */
@@ -700,7 +857,7 @@ img {
   margin-left: 0.5rem;
 }
 
-/* بطاقة الموعد الفعال المختصرة بالرئيسية */
+/* بطاقة الموعد القادم المختصرة بالرئيسية */
 .home-booking-banner {
   background-color: var(--bg-card);
   border: 1px solid var(--accent);
@@ -736,6 +893,7 @@ img {
   align-items: center;
   font-size: 1.35rem;
   color: var(--accent);
+  flex-shrink: 0;
 }
 
 .home-booking-info {
@@ -761,14 +919,11 @@ img {
 }
 
 /* ==========================================
-   7. شبكة الخدمات المربّعة التفاعلية (Services Grid)
+   7. شبكة الخدمات المربّعة التفاعلية
    ========================================== */
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(
-    2,
-    1fr
-  ); /* عمودين متساويين لزيادة المساحة المربعة */
+  grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
@@ -787,11 +942,15 @@ img {
   transition:
     transform 0.2s ease,
     border-color 0.2s ease,
-    background-color 0.2s ease;
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
   overflow: hidden;
 }
 
-/* توجّه البطاقة عند تفعيلها */
+.service-card:active {
+  transform: scale(0.97);
+}
+
 .service-card.selected {
   background-color: var(--accent);
   border-color: var(--accent);
@@ -799,7 +958,6 @@ img {
   box-shadow: 0 10px 25px rgba(255, 77, 90, 0.4);
 }
 
-/* وسم التحديد المكتمل */
 .service-check-indicator {
   position: absolute;
   top: 0.75rem;
@@ -823,7 +981,6 @@ img {
   opacity: 1;
 }
 
-/* محتويات الخدمة */
 .service-icon {
   width: 58px;
   height: 58px;
@@ -850,22 +1007,15 @@ img {
   margin-bottom: 0.25rem;
   display: -webkit-box;
   -webkit-line-clamp: 1;
+  line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.service-card.selected .service-name {
-  color: var(--white);
 }
 
 .service-meta-row {
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
-}
-
-.service-card.selected .service-meta-row {
-  color: var(--white);
 }
 
 .service-duration {
@@ -889,19 +1039,19 @@ img {
   color: var(--white);
 }
 
-/* بطاقات السبايل الهيكل (Skeleton Loader) */
 .skeleton-card {
   pointer-events: none;
+  animation: pulse-accent 1.5s infinite ease-in-out;
 }
 
 .skeleton-icon,
 .skeleton-text {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: rgba(255, 255, 255, 0.06);
   border-radius: 12px;
 }
 
 /* ==========================================
-   8. المواعيد، التفاصيل، وواجهة الحساب (Cards)
+   8. المواعيد وواجهة الحساب
    ========================================== */
 .card {
   background-color: var(--bg-card);
@@ -912,7 +1062,6 @@ img {
   box-shadow: var(--shadow-sm);
 }
 
-/* البطاقة الشخصية */
 .profile-card {
   display: flex;
   align-items: center;
@@ -930,6 +1079,7 @@ img {
   align-items: center;
   font-size: 2rem;
   color: var(--accent);
+  flex-shrink: 0;
 }
 
 .profile-details {
@@ -967,7 +1117,6 @@ img {
   transform: scale(0.94);
 }
 
-/* بطاقة معلومات الصالون */
 .salon-info-card h3 {
   font-size: 1.1rem;
   font-weight: 700;
@@ -1006,7 +1155,6 @@ img {
   color: var(--white);
 }
 
-/* أزرار الاتصال والموقع */
 .contact-actions {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1031,11 +1179,13 @@ img {
   color: var(--text-primary);
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
+
 .btn-whatsapp {
   background-color: rgba(37, 211, 102, 0.1);
   color: #25d366;
   border: 1px solid rgba(37, 211, 102, 0.2);
 }
+
 .btn-map {
   background-color: rgba(59, 130, 246, 0.1);
   color: #3b82f6;
@@ -1051,7 +1201,6 @@ img {
   margin-bottom: 0.35rem;
 }
 
-/* قائمة وبطاقات المواعيد في (مواعيدي) */
 .bookings-list {
   display: flex;
   flex-direction: column;
@@ -1071,6 +1220,7 @@ img {
 .booking-card.status-pending {
   border-right: 4px solid var(--accent);
 }
+
 .booking-card.status-confirmed {
   border-right: 4px solid #10b981;
 }
@@ -1096,6 +1246,7 @@ img {
 .status-text-pending {
   color: var(--accent);
 }
+
 .status-text-confirmed {
   color: #34d399;
 }
@@ -1114,22 +1265,24 @@ img {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   padding-top: 0.75rem;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 /* ==========================================
-   9. شريط المواعيد والشريط السفلي (Bottom Overlay Bar)
+   9. شريط الملخص العائم وشريط التنقل السفلي الأبيض
    ========================================== */
 .booking-bar {
   position: fixed;
-  bottom: 84px;
+  bottom: 96px;
   left: 1.5rem;
   right: 1.5rem;
   background-color: #1e293b;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 24px;
-  padding: 1rem 1.5rem;
+  padding: 1rem 1.25rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1166,7 +1319,6 @@ img {
   margin-right: 0.15rem;
 }
 
-/* شريط التنقل السفلي الأبيض العائم (Translucent Floating Nav) */
 .bottom-nav {
   position: fixed;
   bottom: 1.25rem;
@@ -1203,7 +1355,6 @@ img {
   transition: var(--transition);
 }
 
-/* تفاعل العنصر النشط */
 .nav-item.active {
   color: var(--accent);
 }
@@ -1215,17 +1366,17 @@ img {
 
 .nav-dot {
   position: absolute;
-  top: 1.15rem;
-  right: 3.15rem;
-  width: 7px;
-  height: 7px;
+  top: 1rem;
+  right: 35%;
+  width: 8px;
+  height: 8px;
   background-color: var(--accent);
   border-radius: 50%;
   border: 1.5px solid var(--white);
 }
 
 /* ==========================================
-   10. التقويم الشهري البيضاوي والنوافذ (Modal sheet)
+   10. نوافذ الحجز والتقويم الشهري الأبيض
    ========================================== */
 .modal-overlay {
   position: fixed;
@@ -1234,7 +1385,7 @@ img {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
-  justify-content: flex-end; /* تفتح من الأسفل بالكامل كـ bottom sheet */
+  justify-content: flex-end;
   flex-direction: column;
   z-index: 1500;
   transition: opacity 0.3s ease;
@@ -1249,6 +1400,10 @@ img {
   display: flex;
   flex-direction: column;
   animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.compact-sheet {
+  max-height: 70vh;
 }
 
 .modal-header {
@@ -1392,7 +1547,6 @@ img {
   gap: 0.35rem;
 }
 
-/* خلايا التقويم بالتفصيل */
 .date-btn {
   background: transparent;
   border: none;
@@ -1425,7 +1579,6 @@ img {
   color: #e2e8f0;
 }
 
-/* تفاعل التحديد للتقويم البارز */
 .date-btn.active {
   background-color: var(--accent) !important;
   color: var(--white) !important;
@@ -1436,7 +1589,7 @@ img {
   color: var(--white) !important;
 }
 
-/* شرائح الأوقات المتجاوبة */
+/* شرائح الأوقات */
 .time-slots-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1476,7 +1629,6 @@ img {
   text-align: center;
 }
 
-/* معلومات مساعدة (متاح ومحجوز) */
 .step-title-row {
   display: flex;
   justify-content: space-between;
@@ -1507,6 +1659,7 @@ img {
 .slot-legend .dot.available {
   background-color: var(--accent);
 }
+
 .slot-legend .dot.booked {
   background-color: var(--text-muted);
 }
