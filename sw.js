@@ -1,18 +1,22 @@
-const CACHE_NAME = "barber-salon-v5";
+const CACHE_NAME = "barber-salon-v6";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
-  "./css/style.css?v=4",
+  "./css/style.css?v=6",
   "./css/admin.css?v=4",
   "./js/firebase-config.js",
   "./js/auth.js",
-  "./js/client.js?v=4",
+  "./js/client.js?v=6",
   "./js/admin.js?v=4",
   "./manifest.json",
   "./manifest-admin.json",
   "./assets/icon-client.png",
   "./assets/icon-admin.png",
+  "./assets/images/auth-bg.jpg",
+  "./assets/images/slide-1.jpg",
+  "./assets/images/slide-2.jpg",
+  "./assets/images/slide-3.jpg",
 ];
 
 self.addEventListener("install", (event) => {

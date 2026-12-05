@@ -143,6 +143,12 @@ const els = {
   // Profile & Salon Info Tab
   profileName: document.getElementById("profile-name"),
   profilePhone: document.getElementById("profile-phone"),
+  loyaltyCard: document.getElementById("loyalty-card"),
+  loyaltySubtitle: document.getElementById("loyalty-subtitle"),
+  loyaltyCountBadge: document.getElementById("loyalty-count-badge"),
+  loyaltyStamps: document.getElementById("loyalty-stamps"),
+  loyaltyProgressFill: document.getElementById("loyalty-progress-fill"),
+  loyaltyHint: document.getElementById("loyalty-hint"),
   openEditProfileBtn: document.getElementById("open-edit-profile-btn"),
   infoAddress: document.getElementById("info-address"),
   infoHours: document.getElementById("info-hours"),
@@ -205,7 +211,7 @@ function initHeroSlider() {
 
   const resetTimer = () => {
     if (timer) clearInterval(timer);
-    timer = setInterval(() => goToSlide(currentIndex + 1), 4500);
+    timer = setInterval(() => goToSlide(currentIndex + 1), 2000);
   };
 
   els.heroDots.addEventListener("click", (e) => {
@@ -249,6 +255,7 @@ function init() {
   }
 
   renderServices();
+  renderLoyaltyCard();
   bindUIEvents();
   watchPublicSettings();
   watchPublicServices();
@@ -265,6 +272,7 @@ function init() {
       state.myBookings = [];
       state.selectedServiceIds.clear();
       state.justLoggedIn = false;
+      renderLoyaltyCard();
       showScreen("auth");
       toggleLoading(false);
       state.authReady = true;
@@ -950,7 +958,7 @@ async function confirmBooking() {
 }
 
 // ==========================================
-// 5. العدّاد التنازلي + التقويم + بطاقة الرئيسية + مواعيدي
+// 5. العدّاد التنازلي + التقويم + بطاقة الولاء + مواعيدي
 // ==========================================
 function getBookingCountdown(dateStr, startTime) {
   if (!dateStr || !startTime) return { text: "", isSoon: false };
@@ -1065,6 +1073,55 @@ function updateHomeBookingAndBadge(activeList) {
   }
 }
 
+function renderLoyaltyCard() {
+  if (!els.loyaltyCard || !els.loyaltyStamps) return;
+
+  const target = 5;
+  const completedCount = state.myBookings.filter(
+    (b) => b.status === "completed",
+  ).length;
+  const rewardReady = completedCount > 0 && completedCount % target === 0;
+  const progressCount = rewardReady ? target : completedCount % target;
+  const remaining = target - progressCount;
+  const percent = Math.round((progressCount / target) * 100);
+
+  els.loyaltyCard.classList.toggle("reward-ready", rewardReady);
+  els.loyaltyCountBadge.textContent = `${progressCount} / ${target}`;
+  els.loyaltyProgressFill.style.width = `${percent}%`;
+
+  els.loyaltyStamps.innerHTML = Array.from({ length: target })
+    .map((_, idx) => {
+      const isFilled = idx < progressCount;
+      const isLast = idx === target - 1;
+      const icon = isLast ? "fa-gift" : isFilled ? "fa-check" : "fa-scissors";
+      return `
+        <div class="loyalty-stamp ${isFilled ? "filled" : ""} ${isLast ? "reward" : ""}">
+          <i class="fa-solid ${icon}"></i>
+        </div>
+      `;
+    })
+    .join("");
+
+  if (rewardReady) {
+    els.loyaltySubtitle.textContent = "مبروك! أكملت 5 زيارات واستحقّيت مكافأتك";
+    els.loyaltyHint.textContent = `أظهر هذه البطاقة للحلاق في زيارتك القادمة (إجمالي زياراتك: ${completedCount})`;
+  } else if (completedCount === 0) {
+    els.loyaltySubtitle.textContent =
+      "اجمع 5 زيارات مكتملة لتحصل على مكافأة خاصة";
+    els.loyaltyHint.textContent =
+      "تُحتسب الزيارة تلقائياً فور إتمام موعدك في الصالون";
+  } else {
+    const remText =
+      remaining === 1
+        ? "زيارة واحدة"
+        : remaining === 2
+          ? "زيارتان"
+          : `${remaining} زيارات`;
+    els.loyaltySubtitle.textContent = `متبقي ${remText} فقط لمكافأتك القادمة`;
+    els.loyaltyHint.textContent = `إجمالي زياراتك المكتملة حتى الآن: ${completedCount}`;
+  }
+}
+
 function renderMyBookings() {
   const currency = state.settings.currency || "ل.س";
   const cleanWa = formatWhatsAppPhone(
@@ -1079,6 +1136,7 @@ function renderMyBookings() {
   );
 
   updateHomeBookingAndBadge(activeList);
+  renderLoyaltyCard();
 
   if (!activeList.length) {
     els.activeBookingContainer.innerHTML = `

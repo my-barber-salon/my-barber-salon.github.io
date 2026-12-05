@@ -42,7 +42,7 @@
     />
 
     <!-- ملف التنسيقات -->
-    <link rel="stylesheet" href="css/style.css?v=5" />
+    <link rel="stylesheet" href="css/style.css?v=6" />
   </head>
   <body>
     <!-- شاشة الترحيب السريعة -->
@@ -439,6 +439,29 @@
             </button>
           </div>
 
+          <!-- بطاقة الولاء للزبون -->
+          <div id="loyalty-card" class="card loyalty-card">
+            <div class="loyalty-header">
+              <div>
+                <h3><i class="fa-solid fa-crown"></i> بطاقة الولاء</h3>
+                <p id="loyalty-subtitle">
+                  اجمع 5 زيارات مكتملة لمكافأتك القادمة
+                </p>
+              </div>
+              <span id="loyalty-count-badge" class="loyalty-badge">0 / 5</span>
+            </div>
+            <div id="loyalty-stamps" class="loyalty-stamps"></div>
+            <div class="loyalty-progress-track">
+              <div
+                id="loyalty-progress-fill"
+                class="loyalty-progress-fill"
+              ></div>
+            </div>
+            <p id="loyalty-hint" class="loyalty-hint">
+              تُحتسب الزيارة تلقائياً فور إتمام موعدك في الصالون
+            </p>
+          </div>
+
           <!-- بطاقة معلومات الصالون -->
           <div class="card salon-info-card">
             <h3 class="card-title">
@@ -666,7 +689,7 @@
     </div>
 
     <!-- ربط ملف الجافاسكربت الرئيسي للزبون -->
-    <script type="module" src="js/client.js?v=5"></script>
+    <script type="module" src="js/client.js?v=6"></script>
 
     <!-- تفعيل PWA Service Worker -->
     <script>
