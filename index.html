@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <meta name="theme-color" content="#121212" />
+    <meta name="theme-color" content="#0f172a" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
@@ -42,10 +42,10 @@
     />
 
     <!-- ملف التنسيقات -->
-    <link rel="stylesheet" href="css/style.css?v=4" />
+    <link rel="stylesheet" href="css/style.css?v=5" />
   </head>
   <body>
-    <!-- شاشة الترحيب السريعة (تتحدث تلقائياً بالكامل من لوحة الأدمن) -->
+    <!-- شاشة الترحيب السريعة -->
     <div id="splash-screen" class="splash-screen">
       <div class="splash-logo" id="splash-logo-wrap">
         <i class="fa-solid fa-scissors"></i>
@@ -100,10 +100,10 @@
     </div>
 
     <!-- ==========================================
-         1. شاشة تسجيل الدخول وإنشاء الحساب
+         1. شاشة تسجيل الدخول وإنشاء الحساب (بخلفية الصالون)
     =========================================== -->
     <section id="auth-section" class="auth-section">
-      <div class="barber-pole-strip"></div>
+      <div class="auth-bg-layer" aria-hidden="true"></div>
 
       <div class="auth-container">
         <div class="auth-brand">
@@ -114,102 +114,104 @@
           <p id="auth-salon-tagline"></p>
         </div>
 
-        <!-- التبديل بين الدخول وحساب جديد -->
-        <div class="auth-tabs">
-          <button
-            type="button"
-            class="auth-tab-btn active"
-            data-auth-tab="login"
-          >
-            تسجيل الدخول
-          </button>
-          <button type="button" class="auth-tab-btn" data-auth-tab="register">
-            حساب جديد
-          </button>
+        <div class="auth-card">
+          <!-- التبديل بين الدخول وحساب جديد -->
+          <div class="auth-tabs">
+            <button
+              type="button"
+              class="auth-tab-btn active"
+              data-auth-tab="login"
+            >
+              تسجيل الدخول
+            </button>
+            <button type="button" class="auth-tab-btn" data-auth-tab="register">
+              حساب جديد
+            </button>
+          </div>
+
+          <!-- نموذج تسجيل الدخول -->
+          <form id="login-form" class="auth-form active">
+            <div class="input-group">
+              <label for="login-phone"
+                ><i class="fa-solid fa-phone"></i> رقم الموبايل</label
+              >
+              <input
+                type="tel"
+                id="login-phone"
+                placeholder="مثال: 0933123456"
+                required
+                dir="ltr"
+              />
+            </div>
+
+            <div class="input-group">
+              <label for="login-password"
+                ><i class="fa-solid fa-lock"></i> كلمة المرور</label
+              >
+              <input
+                type="password"
+                id="login-password"
+                placeholder="أدخل كلمة المرور"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn-primary btn-full">
+              <i class="fa-solid fa-right-to-bracket"></i> دخول
+            </button>
+          </form>
+
+          <!-- نموذج إنشاء حساب جديد -->
+          <form id="register-form" class="auth-form">
+            <div class="input-group">
+              <label for="reg-name"
+                ><i class="fa-solid fa-user"></i> الاسم الكامل</label
+              >
+              <input
+                type="text"
+                id="reg-name"
+                placeholder="الاسم والكنية"
+                required
+              />
+            </div>
+
+            <div class="input-group">
+              <label for="reg-phone"
+                ><i class="fa-solid fa-phone"></i> رقم الموبايل</label
+              >
+              <input
+                type="tel"
+                id="reg-phone"
+                placeholder="مثال: 0933123456"
+                required
+                dir="ltr"
+              />
+            </div>
+
+            <div class="input-group">
+              <label for="reg-password"
+                ><i class="fa-solid fa-lock"></i> كلمة المرور (6 أحرف على
+                الأقل)</label
+              >
+              <input
+                type="password"
+                id="reg-password"
+                placeholder="اختر كلمة مرور قوية"
+                minlength="6"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn-primary btn-full">
+              <i class="fa-solid fa-user-plus"></i> إنشاء الحساب
+            </button>
+          </form>
         </div>
-
-        <!-- نموذج تسجيل الدخول -->
-        <form id="login-form" class="auth-form active">
-          <div class="input-group">
-            <label for="login-phone"
-              ><i class="fa-solid fa-phone"></i> رقم الموبايل</label
-            >
-            <input
-              type="tel"
-              id="login-phone"
-              placeholder="مثال: 0933123456"
-              required
-              dir="ltr"
-            />
-          </div>
-
-          <div class="input-group">
-            <label for="login-password"
-              ><i class="fa-solid fa-lock"></i> كلمة المرور</label
-            >
-            <input
-              type="password"
-              id="login-password"
-              placeholder="أدخل كلمة المرور"
-              required
-            />
-          </div>
-
-          <button type="submit" class="btn-primary btn-full">
-            <i class="fa-solid fa-right-to-bracket"></i> دخول
-          </button>
-        </form>
-
-        <!-- نموذج إنشاء حساب جديد -->
-        <form id="register-form" class="auth-form">
-          <div class="input-group">
-            <label for="reg-name"
-              ><i class="fa-solid fa-user"></i> الاسم الكامل</label
-            >
-            <input
-              type="text"
-              id="reg-name"
-              placeholder="الاسم والكنية"
-              required
-            />
-          </div>
-
-          <div class="input-group">
-            <label for="reg-phone"
-              ><i class="fa-solid fa-phone"></i> رقم الموبايل</label
-            >
-            <input
-              type="tel"
-              id="reg-phone"
-              placeholder="مثال: 0933123456"
-              required
-              dir="ltr"
-            />
-          </div>
-
-          <div class="input-group">
-            <label for="reg-password"
-              ><i class="fa-solid fa-lock"></i> كلمة المرور (6 أحرف على
-              الأقل)</label
-            >
-            <input
-              type="password"
-              id="reg-password"
-              placeholder="اختر كلمة مرور قوية"
-              minlength="6"
-              required
-            />
-          </div>
-
-          <button type="submit" class="btn-primary btn-full">
-            <i class="fa-solid fa-user-plus"></i> إنشاء الحساب
-          </button>
-        </form>
       </div>
     </section>
 
     <!-- ==========================================
-         2. شاشة الحظر (تظهر فقط إذا حظره الأدمن)
+         2. شاشة الحظر
     =========================================== -->
     <section id="blocked-section" class="blocked-section hidden">
       <div class="blocked-card">
@@ -241,18 +243,45 @@
          3. التطبيق الرئيسي للزبون
     =========================================== -->
     <div id="main-app" class="main-app hidden">
-      <!-- الشريط المزخرف بألوان صالون الحلاقة -->
-      <div class="barber-pole-strip"></div>
-
-      <!-- الهيدر الديناميكي (يتعدل بالكامل من لوحة الأدمن) -->
-      <header id="app-header" class="app-header">
-        <div class="header-bg-icons">
-          <i class="fa-solid fa-scissors bg-icon-1"></i>
-          <i class="fa-solid fa-chair bg-icon-2"></i>
-          <i class="fa-solid fa-wind bg-icon-3"></i>
+      <!-- الهيدر المودرن مع سلايدر صور الصالون -->
+      <header id="app-header" class="app-header hero-header">
+        <div id="hero-slider" class="hero-slider">
+          <div id="hero-slides" class="hero-slides">
+            <div class="hero-slide active">
+              <img
+                src="assets/images/slide-1.jpg"
+                alt="أدوات الحلاقة"
+                onerror="this.style.display = 'none'"
+              />
+            </div>
+            <div class="hero-slide">
+              <img
+                src="assets/images/slide-2.jpg"
+                alt="صالون الحلاقة"
+                onerror="this.style.display = 'none'"
+              />
+            </div>
+            <div class="hero-slide">
+              <img
+                src="assets/images/slide-3.jpg"
+                alt="العناية والتصفيف"
+                onerror="this.style.display = 'none'"
+              />
+            </div>
+          </div>
+          <div class="hero-gradient-overlay"></div>
         </div>
 
         <div class="header-content">
+          <div class="header-top-pills">
+            <span id="salon-status-badge" class="status-badge status-open">
+              <i class="fa-solid fa-circle"></i> مفتوح للحجز
+            </span>
+            <span id="header-hours" class="hours-pill">
+              <i class="fa-regular fa-clock"></i> --
+            </span>
+          </div>
+
           <div class="salon-identity">
             <div class="salon-logo" id="salon-logo-wrap">
               <i class="fa-solid fa-scissors"></i>
@@ -263,18 +292,31 @@
             </div>
           </div>
 
-          <div class="header-status-row">
-            <span id="salon-status-badge" class="status-badge status-open">
-              <i class="fa-solid fa-circle"></i> مفتوح للحجز
-            </span>
-            <span id="header-hours" class="hours-pill">
-              <i class="fa-regular fa-clock"></i> --
-            </span>
+          <!-- نقاط تقليب السلايدر -->
+          <div id="hero-dots" class="hero-dots" aria-label="التنقل بين الصور">
+            <button
+              type="button"
+              class="hero-dot active"
+              data-slide="0"
+              aria-label="صورة 1"
+            ></button>
+            <button
+              type="button"
+              class="hero-dot"
+              data-slide="1"
+              aria-label="صورة 2"
+            ></button>
+            <button
+              type="button"
+              class="hero-dot"
+              data-slide="2"
+              aria-label="صورة 3"
+            ></button>
           </div>
         </div>
       </header>
 
-      <!-- شريط الإعلانات والعروض (يظهر عند تفعيله من الأدمن) -->
+      <!-- شريط الإعلانات والعروض -->
       <div id="announcement-bar" class="announcement-bar hidden">
         <i class="fa-solid fa-bullhorn"></i>
         <span id="announcement-text"></span>
@@ -314,9 +356,9 @@
 
           <div class="section-header">
             <div>
-              <h2><i class="fa-solid fa-scissors"></i> خدمات الصالون</h2>
+              <h2>اختر خدماتك</h2>
               <p class="section-sub">
-                اختر خدمة أو أكثر وسنحسب لك الوقت والسعر تلقائياً
+                اضغط على خدمة أو أكثر لحساب الوقت والسعر
               </p>
             </div>
             <span id="selected-count-badge" class="count-pill hidden"
@@ -324,7 +366,7 @@
             >
           </div>
 
-          <!-- تنبيه في حال إغلاق الحجز مؤقتاً من الأدمن -->
+          <!-- تنبيه في حال إغلاق الحجز مؤقتاً -->
           <div id="booking-closed-alert" class="closed-alert hidden">
             <i class="fa-solid fa-door-closed"></i>
             <div>
@@ -336,7 +378,7 @@
             </div>
           </div>
 
-          <!-- قائمة الخدمات (تتعبى ديناميكياً من Firebase) -->
+          <!-- شبكة الخدمات المربّعة التفاعلية -->
           <div id="services-list" class="services-grid"></div>
         </section>
 
@@ -356,7 +398,7 @@
             <div class="empty-state">
               <i class="fa-solid fa-chair"></i>
               <p>لا يوجد لديك موعد محجوز حالياً</p>
-              <button type="button" class="btn-outline-gold" data-go-services>
+              <button type="button" class="btn-outline-accent" data-go-services>
                 احجز موعدك الآن
               </button>
             </div>
@@ -397,7 +439,7 @@
             </button>
           </div>
 
-          <!-- بطاقة معلومات الصالون (تتعدل من لوحة الأدمن) -->
+          <!-- بطاقة معلومات الصالون -->
           <div class="card salon-info-card">
             <h3 class="card-title">
               <i class="fa-solid fa-store"></i> معلومات الصالون
@@ -474,11 +516,11 @@
           >
         </div>
         <button type="button" id="open-booking-modal-btn" class="btn-primary">
-          اختر الموعد <i class="fa-solid fa-arrow-left"></i>
+          احجز الموعد <i class="fa-solid fa-arrow-left"></i>
         </button>
       </div>
 
-      <!-- شريط التنقل السفلي الثابت (Bottom Nav) -->
+      <!-- شريط التنقل السفلي الأبيض العائم -->
       <nav id="bottom-nav" class="bottom-nav">
         <button type="button" class="nav-item active" data-tab="tab-services">
           <i class="fa-solid fa-scissors"></i>
@@ -502,7 +544,7 @@
     <div id="booking-modal" class="modal-overlay hidden">
       <div class="modal-sheet">
         <div class="modal-header">
-          <h3><i class="fa-regular fa-calendar-plus"></i> حدد موعد الحلاقة</h3>
+          <h3><i class="fa-regular fa-calendar-plus"></i> حجز موعدك</h3>
           <button type="button" id="close-booking-modal" class="close-btn">
             <i class="fa-solid fa-xmark"></i>
           </button>
@@ -524,9 +566,40 @@
             </div>
           </div>
 
+          <!-- بطاقة التقويم البيضاء البارزة -->
           <div class="booking-step">
             <h4>1. اختر اليوم</h4>
-            <div id="dates-strip" class="dates-strip"></div>
+            <div id="calendar-card" class="calendar-card">
+              <div class="calendar-header">
+                <button
+                  type="button"
+                  id="cal-prev-month"
+                  class="cal-nav-btn"
+                  aria-label="الشهر السابق"
+                >
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <strong id="cal-month-label">التقويم</strong>
+                <button
+                  type="button"
+                  id="cal-next-month"
+                  class="cal-nav-btn"
+                  aria-label="الشهر التالي"
+                >
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+              </div>
+              <div class="calendar-weekdays">
+                <span>سبت</span>
+                <span>أحد</span>
+                <span>اثن</span>
+                <span>ثلا</span>
+                <span>أرب</span>
+                <span>خمي</span>
+                <span>جمع</span>
+              </div>
+              <div id="dates-strip" class="dates-strip calendar-grid"></div>
+            </div>
           </div>
 
           <div class="booking-step">
@@ -593,7 +666,7 @@
     </div>
 
     <!-- ربط ملف الجافاسكربت الرئيسي للزبون -->
-    <script type="module" src="js/client.js?v=4"></script>
+    <script type="module" src="js/client.js?v=5"></script>
 
     <!-- تفعيل PWA Service Worker -->
     <script>

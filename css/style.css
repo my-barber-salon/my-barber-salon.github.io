@@ -1,549 +1,579 @@
 /* ==========================================
-   المتغيرات والألوان الأساسية (ثيم صالون الحلاقة)
-=========================================== */
+   1. المتغيرات والأساسيات (Modern Dark Navy & Coral Red)
+   ========================================== */
 :root {
-  --bg-main: #121212;
-  --bg-card: #1c1c1e;
-  --bg-elevated: #262629;
-  --bg-input: #171719;
+  --bg-color: #0f172a; /* كحلي ليلي غامق */
+  --bg-darker: #020617; /* كحلي شديد العتمة */
+  --bg-card: #1e293b; /* كحلي مائل للرمادي للبطاقات */
+  --accent: #ff4d5a; /* أحمر مرجاني حيوي */
+  --accent-hover: #e03541; /* مرجاني غامق */
+  --accent-tint: rgba(255, 77, 90, 0.15);
+  --text-primary: #f8fafc; /* أبيض ناصع */
+  --text-secondary: #94a3b8; /* رمادي مزرق */
+  --text-muted: #64748b;
+  --white: #ffffff;
+  --black: #000000;
 
-  --gold: #d4af37;
-  --gold-light: #f0cf65;
-  --gold-dark: #a68523;
-  --gold-soft: rgba(212, 175, 55, 0.14);
-
-  --text-main: #ffffff;
-  --text-muted: #9e9ea7;
-  --border-color: rgba(255, 255, 255, 0.08);
-
-  --success: #22c55e;
-  --success-soft: rgba(34, 197, 94, 0.14);
-  --warning: #f59e0b;
-  --warning-soft: rgba(245, 158, 11, 0.14);
-  --danger: #ef4444;
-  --danger-soft: rgba(239, 68, 68, 0.14);
-  --info: #3b82f6;
-  --whatsapp: #25d366;
-
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --nav-height: 68px;
-  --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-sm:
+    0 4px 6px -1px rgba(0, 0, 0, 0.15), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-md:
+    0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.2);
+  --shadow-lg:
+    0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --font-family: "Cairo", sans-serif;
 }
 
-/* ==========================================
-   الإعدادات العامة (Reset & Base)
-=========================================== */
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }
 
-html,
 body {
-  font-family: "Cairo", sans-serif;
-  background-color: #0b0b0c;
-  color: var(--text-main);
-  min-height: 100vh;
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  line-height: 1.6;
+  direction: rtl;
   overflow-x: hidden;
-  line-height: 1.55;
+  user-select: none;
 }
 
-button,
 input,
-textarea,
-select {
+button,
+select,
+textarea {
   font-family: inherit;
-  outline: none;
+  font-size: inherit;
 }
 
-a {
-  text-decoration: none;
-  color: inherit;
+img {
+  max-width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* ==========================================
+   2. تأثيرات الحركة والشاشات الانتقالية
+   ========================================== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-accent {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
 }
 
 .hidden {
   display: none !important;
 }
 
-/* شريط صالون الحلاقة المزخرف (Barber Pole) */
-.barber-pole-strip {
+/* شاشة جاري التحميل */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  background-color: var(--bg-darker);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s;
+}
+
+.splash-logo {
+  font-size: 5rem;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  transform: scale(1);
+  animation: pulse-accent 2s infinite ease-in-out;
+}
+
+.splash-logo img {
+  width: 120px;
+  height: 120px;
+  border-radius: 28px;
+  box-shadow: var(--shadow-lg);
+}
+
+.splash-title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+
+.splash-sub {
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.splash-bar {
+  width: 140px;
   height: 4px;
-  width: 100%;
-  background: repeating-linear-gradient(
-    -45deg,
-    #c0392b 0px,
-    #c0392b 12px,
-    #f5f5f5 12px,
-    #f5f5f5 24px,
-    #1f4788 24px,
-    #1f4788 36px,
-    #f5f5f5 36px,
-    #f5f5f5 48px
-  );
-  position: sticky;
+  background-color: #1e293b;
+  border-radius: 2px;
+  margin-top: 2rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.splash-bar::after {
+  content: "";
+  position: absolute;
   top: 0;
-  z-index: 90;
+  left: 0;
+  height: 100%;
+  width: 50%;
+  background-color: var(--accent);
+  border-radius: 2px;
+  animation: loading 1.5s infinite ease-in-out;
+}
+
+@keyframes loading {
+  0% {
+    left: -50%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* شاشات تحميل المحتوى (Overlay) */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(2, 6, 23, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.loader-box {
+  background-color: var(--bg-card);
+  padding: 2rem;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.loader-box i {
+  font-size: 3rem;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+/* حاوية الإشعارات (Toasts) */
+.toast-container {
+  position: fixed;
+  top: 1.5rem;
+  left: 1rem;
+  right: 1rem;
+  z-index: 3000;
+  pointer-events: none;
+}
+
+.toast {
+  background-color: #1e293b;
+  color: var(--white);
+  padding: 1rem 1.25rem;
+  border-radius: 16px;
+  margin-bottom: 0.75rem;
+  box-shadow: var(--shadow-lg);
+  border-right: 4px solid var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: auto;
+  animation: fadeIn 0.3s ease forwards;
 }
 
 /* ==========================================
-   الأزرار العامة
-=========================================== */
-.btn-primary {
-  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-  color: #121212;
-  border: none;
-  padding: 12px 20px;
-  border-radius: var(--radius-sm);
-  font-size: 0.95rem;
+   3. شاشة تسجيل الدخول والترحيب (Auth View)
+   ========================================== */
+.auth-section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem;
+  position: relative;
+  background-color: var(--bg-darker);
+  overflow: hidden;
+}
+
+.auth-bg-layer {
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/images/auth-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.25;
+  filter: blur(4px) scale(1.05);
+  z-index: 1;
+}
+
+.auth-bg-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, transparent 40%, var(--bg-darker) 100%);
+}
+
+.auth-container {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  z-index: 2;
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.auth-brand {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.auth-logo-circle {
+  width: 90px;
+  height: 90px;
+  border-radius: 24px;
+  background-color: var(--accent);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 2.8rem;
+  color: var(--white);
+  box-shadow: 0 8px 30px rgba(255, 77, 90, 0.4);
+  margin-bottom: 1rem;
+}
+
+.auth-brand h1 {
+  font-size: 2.2rem;
   font-weight: 800;
+  color: var(--white);
+}
+
+.auth-brand p {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  margin-top: 0.25rem;
+}
+
+.auth-card {
+  background-color: rgba(30, 41, 59, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 28px;
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background-color: rgba(2, 6, 23, 0.4);
+  padding: 0.35rem;
+  border-radius: 16px;
+  margin-bottom: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.auth-tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  padding: 0.75rem;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.auth-tab-btn.active {
+  background-color: var(--accent);
+  color: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-form {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.auth-form.active {
+  display: block;
+}
+
+.input-group {
+  margin-bottom: 1.25rem;
+}
+
+.input-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--white);
+  font-size: 0.95rem;
+}
+
+.input-group label i {
+  color: var(--accent);
+  margin-left: 0.5rem;
+}
+
+.input-group input,
+.input-group textarea,
+.input-group select {
+  width: 100%;
+  background-color: rgba(15, 23, 42, 0.6);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  color: var(--white);
+  transition: var(--transition);
+  font-size: 1rem;
+}
+
+.input-group input:focus,
+.input-group textarea:focus,
+.input-group select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background-color: rgba(15, 23, 42, 0.9);
+  box-shadow: 0 0 0 4px rgba(255, 77, 90, 0.15);
+}
+
+/* ==========================================
+   4. الأزرار العامة والخاصة (Coral Buttons & Badges)
+   ========================================== */
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--white);
+  border: none;
+  border-radius: 16px;
+  padding: 0.9rem 1.5rem;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
-  align-items: center;
   justify-content: center;
-  gap: 8px;
-  transition:
-    transform 0.15s ease,
-    filter 0.2s ease,
-    opacity 0.2s ease;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 6px 20px rgba(255, 77, 90, 0.3);
+  transition: var(--transition);
 }
 
 .btn-primary:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
+  background-color: var(--accent-hover);
 }
 
 .btn-primary:disabled {
-  opacity: 0.45;
+  background-color: var(--bg-card);
+  color: var(--text-muted);
+  box-shadow: none;
   cursor: not-allowed;
-  transform: none;
-}
-
-.btn-outline {
-  background: transparent;
-  color: var(--text-main);
-  border: 1px solid var(--border-color);
-  padding: 11px 18px;
-  border-radius: var(--radius-sm);
-  font-size: 0.92rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: background 0.2s ease;
-}
-
-.btn-outline:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.btn-outline-gold {
-  background: var(--gold-soft);
-  color: var(--gold-light);
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  padding: 9px 18px;
-  border-radius: var(--radius-sm);
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.btn-danger-outline {
-  background: var(--danger-soft);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  padding: 12px 18px;
-  border-radius: var(--radius-sm);
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.btn-whatsapp {
-  background: var(--whatsapp);
-  color: #0b1f12;
-  border: none;
-  padding: 12px 18px;
-  border-radius: var(--radius-sm);
-  font-size: 0.95rem;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
 }
 
 .btn-full {
   width: 100%;
 }
 
-.icon-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--border-color);
-  background: var(--bg-elevated);
-  color: var(--gold);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.btn-outline-accent {
+  background-color: transparent;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  padding: 0.8rem 1.5rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: var(--transition);
 }
 
-.icon-btn:hover {
-  background: var(--gold-soft);
+.btn-outline-accent:active {
+  background-color: var(--accent-tint);
+  transform: scale(0.97);
 }
 
-/* ==========================================
-   الإشعارات المنبثقة (Toast) وشاشة التحميل
-=========================================== */
-.toast-container {
-  position: fixed;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 32px);
-  max-width: 440px;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.toast {
-  background: var(--bg-elevated);
-  color: var(--text-main);
-  padding: 12px 16px;
-  border-radius: var(--radius-sm);
-  border-right: 4px solid var(--gold);
-  box-shadow: var(--shadow);
-  font-size: 0.9rem;
+.btn-danger-outline {
+  background-color: transparent;
+  color: #ef4444;
+  border: 1.5px solid rgba(239, 68, 68, 0.3);
+  border-radius: 16px;
+  padding: 0.8rem;
   font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  animation: slideDown 0.25s ease;
-  pointer-events: auto;
+  cursor: pointer;
+  transition: var(--transition);
 }
 
-.toast.success {
-  border-right-color: var(--success);
-}
-.toast.error {
-  border-right-color: var(--danger);
-}
-.toast.warning {
-  border-right-color: var(--warning);
-}
-
-.loading-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(12, 12, 14, 0.85);
-  backdrop-filter: blur(4px);
-  z-index: 9500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.loader-box {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  padding: 24px 32px;
-  border-radius: var(--radius-md);
-  text-align: center;
-}
-
-.loader-box i {
-  font-size: 2rem;
-  color: var(--gold);
-  margin-bottom: 10px;
-}
-
-.loader-box p {
-  font-size: 0.9rem;
-  color: var(--text-muted);
+.btn-danger-outline:active {
+  background-color: rgba(239, 68, 68, 0.1);
+  transform: scale(0.97);
 }
 
 /* ==========================================
-   1. شاشة تسجيل الدخول وإنشاء الحساب
-=========================================== */
-.auth-section {
+   5. الهيدر المودرن مع سلايدر الصور (Hero Header)
+   ========================================== */
+.main-app {
   min-height: 100vh;
-  max-width: 480px;
-  margin: 0 auto;
-  background: radial-gradient(
-    circle at top center,
-    #221d12 0%,
-    var(--bg-main) 55%
-  );
-  display: flex;
-  flex-direction: column;
+  padding-bottom: 84px; /* لعدم تغطية الشريط السفلي */
 }
 
-.auth-container {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 28px 22px 40px;
-}
-
-.auth-brand {
-  text-align: center;
-  margin-bottom: 28px;
-}
-
-.auth-logo-circle {
-  width: 84px;
-  height: 84px;
-  margin: 0 auto 14px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #25221a, #171719);
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 24px rgba(212, 175, 55, 0.22);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.hero-header {
+  position: relative;
+  height: 290px;
   overflow: hidden;
+  border-bottom-left-radius: 36px;
+  border-bottom-right-radius: 36px;
+  box-shadow: var(--shadow-md);
 }
 
-.auth-logo-circle i {
-  font-size: 2.1rem;
-  color: var(--gold);
+.hero-slider {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 
-.auth-logo-circle img {
+.hero-slides {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: var(--bg-darker);
+}
+
+.hero-slide.active {
+  opacity: 1;
+}
+
+.hero-slide img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 30%;
 }
 
-.auth-brand h1 {
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: var(--text-main);
-  margin-bottom: 4px;
-}
-
-.auth-brand p {
-  font-size: 0.88rem;
-  color: var(--text-muted);
-}
-
-.auth-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  background: var(--bg-card);
-  padding: 5px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-  margin-bottom: 20px;
-}
-
-.auth-tab-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  padding: 10px;
-  border-radius: 8px;
-  font-size: 0.92rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.auth-tab-btn.active {
-  background: var(--gold);
-  color: #121212;
-}
-
-.auth-form {
-  display: none;
-  background: var(--bg-card);
-  padding: 22px 18px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow);
-}
-
-.auth-form.active {
-  display: block;
-  animation: fadeIn 0.25s ease;
-}
-
-.input-group {
-  margin-bottom: 16px;
-}
-
-.input-group label {
-  display: block;
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  margin-bottom: 6px;
-}
-
-.input-group label i {
-  color: var(--gold);
-  margin-left: 5px;
-}
-
-.input-group input,
-textarea {
-  width: 100%;
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
-  color: var(--text-main);
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  font-size: 0.95rem;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.input-group input:focus,
-textarea:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
-}
-
-/* ==========================================
-   2. شاشة الحظر
-=========================================== */
-.blocked-section {
-  min-height: 100vh;
-  max-width: 480px;
-  margin: 0 auto;
-  background: var(--bg-main);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-.blocked-card {
-  background: var(--bg-card);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  border-radius: var(--radius-lg);
-  padding: 32px 22px;
-  text-align: center;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.blocked-card > i {
-  font-size: 3rem;
-  color: var(--danger);
-}
-
-.blocked-card h2 {
-  font-size: 1.25rem;
-}
-
-.blocked-card p {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-bottom: 8px;
-}
-
-/* ==========================================
-   3. التطبيق الرئيسي للزبون
-=========================================== */
-.main-app {
-  max-width: 480px;
-  min-height: 100vh;
-  margin: 0 auto;
-  background: var(--bg-main);
-  position: relative;
-  padding-bottom: calc(var(--nav-height) + 86px);
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
-}
-
-/* الهيدر الديناميكي */
-.app-header {
-  position: relative;
-  background: linear-gradient(155deg, #272115 0%, #171719 72%, #121212 100%);
-  padding: 20px 18px 18px;
-  border-bottom: 1px solid var(--border-color);
-  overflow: hidden;
-}
-
-.header-bg-icons i {
+.hero-gradient-overlay {
   position: absolute;
-  color: rgba(212, 175, 55, 0.06);
-  pointer-events: none;
-}
-
-.bg-icon-1 {
-  font-size: 4.5rem;
-  left: 14px;
-  top: 8px;
-  transform: rotate(-25deg);
-}
-.bg-icon-2 {
-  font-size: 3.4rem;
-  left: 90px;
-  bottom: -8px;
-  transform: rotate(10deg);
-}
-.bg-icon-3 {
-  font-size: 3rem;
-  right: -8px;
-  top: -8px;
-  transform: rotate(20deg);
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.3) 0%,
+    rgba(15, 23, 42, 0.6) 40%,
+    var(--bg-color) 100%
+  );
+  z-index: 2;
 }
 
 .header-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
+  height: 100%;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.header-top-pills {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-badge {
+  background-color: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399;
+  padding: 0.45rem 0.85rem;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+
+.status-badge i {
+  font-size: 0.55rem;
+  margin-left: 0.3rem;
+  vertical-align: middle;
+}
+
+.hours-pill {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--white);
+  padding: 0.45rem 0.85rem;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
 }
 
 .salon-identity {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
 }
 
 .salon-logo {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: #171719;
-  border: 2px solid var(--gold);
+  width: 76px;
+  height: 76px;
+  background-color: var(--bg-color);
+  border: 2px solid var(--accent);
+  border-radius: 20px;
   display: flex;
-  align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  align-items: center;
+  font-size: 2.2rem;
+  color: var(--accent);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
-  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.2);
-}
-
-.salon-logo i {
-  font-size: 1.5rem;
-  color: var(--gold);
 }
 
 .salon-logo img {
@@ -553,95 +583,69 @@ textarea:focus {
 }
 
 .salon-titles h1 {
-  font-size: 1.2rem;
+  font-size: 1.6rem;
   font-weight: 800;
-  line-height: 1.3;
+  color: var(--white);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 .salon-titles p {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  margin-top: 2px;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
-.header-status-row {
+/* نقاط تقليب السلايدر العلوي */
+.hero-dots {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
 }
 
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 5px 11px;
-  border-radius: 999px;
+.hero-dot {
+  width: 12px;
+  height: 4px;
+  background-color: rgba(255, 255, 255, 0.35);
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: var(--transition);
 }
 
-.status-badge i {
-  font-size: 0.5rem;
+.hero-dot.active {
+  background-color: var(--accent);
+  width: 24px;
 }
 
-.status-open {
-  background: var(--success-soft);
-  color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.3);
-}
-
-.status-closed {
-  background: var(--danger-soft);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.hours-pill {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.05);
-  padding: 5px 10px;
-  border-radius: 999px;
-}
-
-.hours-pill i {
-  color: var(--gold);
-  margin-left: 4px;
-}
-
-/* شريط الإعلانات */
+/* ==========================================
+   6. شريط الإعلانات والمحتوى الرئيسي
+   ========================================== */
 .announcement-bar {
-  background: linear-gradient(
-    90deg,
-    rgba(212, 175, 55, 0.2),
-    rgba(212, 175, 55, 0.08)
-  );
-  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
-  padding: 10px 16px;
+  background-color: var(--accent-tint);
+  border-bottom: 1.5px solid rgba(255, 77, 90, 0.2);
+  color: var(--accent);
+  padding: 0.65rem 1.25rem;
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.84rem;
+  gap: 0.5rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: var(--gold-light);
+  animation: fadeIn 0.4s ease;
 }
 
 .announcement-bar i {
   font-size: 1rem;
-  color: var(--gold);
-  flex-shrink: 0;
 }
 
-/* المحتوى الرئيسي */
 .app-content {
-  padding: 18px 16px;
+  padding: 1.5rem;
+  animation: fadeIn 0.4s ease-out;
 }
 
 .tab-panel {
   display: none;
-  animation: fadeIn 0.22s ease;
 }
 
 .tab-panel.active {
@@ -650,492 +654,488 @@ textarea:focus {
 
 .section-header {
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 16px;
+  align-items: center;
+  margin-bottom: 1.25rem;
 }
 
 .section-header h2 {
-  font-size: 1.12rem;
+  font-size: 1.35rem;
   font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.section-header h2 i {
-  color: var(--gold);
+  color: var(--white);
 }
 
 .section-sub {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
 }
 
 .count-pill {
-  background: var(--gold-soft);
-  color: var(--gold-light);
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  font-size: 0.78rem;
-  font-weight: 800;
-  padding: 4px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-/* تنبيه إغلاق الحجز */
-.closed-alert {
-  background: var(--danger-soft);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  border-radius: var(--radius-md);
-  padding: 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.closed-alert i {
-  font-size: 1.6rem;
-  color: var(--danger);
-}
-
-.closed-alert strong {
-  display: block;
-  font-size: 0.92rem;
-  color: #fca5a5;
-}
-
-.closed-alert p {
+  background-color: var(--accent);
+  color: var(--white);
   font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-/* ==========================================
-   بطاقات الخدمات
-=========================================== */
-.services-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.service-card {
-  background: var(--bg-card);
-  border: 1.5px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease,
-    transform 0.15s ease;
-  user-select: none;
-}
-
-.service-card:active {
-  transform: scale(0.985);
-}
-
-.service-card.selected {
-  border-color: var(--gold);
-  background: linear-gradient(
-    135deg,
-    rgba(212, 175, 55, 0.12),
-    var(--bg-card) 75%
-  );
-}
-
-.service-icon {
-  width: 48px;
-  height: 48px;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
   border-radius: 12px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold);
-  font-size: 1.2rem;
-  flex-shrink: 0;
+  animation: fadeIn 0.3s ease;
 }
 
-.service-card.selected .service-icon {
-  background: var(--gold);
-  color: #121212;
-  border-color: var(--gold);
+/* شريط ترحيب المستخدم */
+.user-greeting-bar {
+  background-color: var(--bg-card);
+  padding: 0.85rem 1.25rem;
+  border-radius: 18px;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-.service-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.service-info h3 {
-  font-size: 0.98rem;
+.user-greeting-text {
   font-weight: 700;
-  margin-bottom: 2px;
+  color: var(--white);
+  font-size: 0.95rem;
 }
 
-.service-desc {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  margin-bottom: 6px;
+.user-greeting-text i {
+  color: var(--accent);
+  margin-left: 0.5rem;
 }
 
-.service-meta {
+/* بطاقة الموعد الفعال المختصرة بالرئيسية */
+.home-booking-banner {
+  background-color: var(--bg-card);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  padding: 1rem 1.25rem;
+  width: 100%;
+  margin-bottom: 1.25rem;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.service-meta i {
-  color: var(--gold);
-  margin-left: 3px;
-}
-
-.service-price {
-  color: var(--gold-light);
-  font-weight: 800;
-  font-size: 0.88rem;
-}
-
-.service-check {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: transparent;
-  font-size: 0.75rem;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-}
-
-.service-card.selected .service-check {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: #121212;
-}
-
-/* ==========================================
-   تبويب مواعيدي وبطاقات الحجز
-=========================================== */
-.subsection-title {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  margin: 16px 0 10px;
-}
-
-.bookings-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.booking-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 15px;
-}
-
-.booking-card.active-card {
-  border-color: rgba(212, 175, 55, 0.45);
-  background: linear-gradient(
-    160deg,
-    rgba(212, 175, 55, 0.08),
-    var(--bg-card) 55%
-  );
-}
-
-.booking-card-top {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 10px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid var(--border-color);
+  align-items: center;
+  cursor: pointer;
+  transition: var(--transition);
 }
 
-.booking-date-time {
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: var(--text-main);
+.home-booking-banner:active {
+  transform: scale(0.97);
+}
+
+.home-booking-left {
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-
-.booking-date-time i {
-  color: var(--gold);
-}
-
-.booking-status {
-  font-size: 0.75rem;
-  font-weight: 800;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.booking-status.pending {
-  background: var(--warning-soft);
-  color: #fbbf24;
-}
-.booking-status.confirmed {
-  background: var(--success-soft);
-  color: #4ade80;
-}
-.booking-status.completed {
-  background: rgba(59, 130, 246, 0.16);
-  color: #60a5fa;
-}
-.booking-status.cancelled,
-.booking-status.no_show {
-  background: var(--danger-soft);
-  color: #f87171;
-}
-
-.booking-services-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.service-tag {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-color);
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  color: var(--text-main);
-}
-
-.booking-card-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.84rem;
-  color: var(--text-muted);
-}
-
-.booking-card-meta strong {
-  color: var(--gold-light);
-}
-
-.booking-card-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-color);
-}
-
-.booking-card-actions button,
-.booking-card-actions a {
-  flex: 1;
-  padding: 8px 12px;
-  font-size: 0.82rem;
-}
-
-.empty-state {
-  background: var(--bg-card);
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 28px 18px;
-  text-align: center;
-  color: var(--text-muted);
-}
-
-.empty-state.compact {
-  padding: 18px;
-}
-
-.empty-state i {
-  font-size: 2rem;
-  color: rgba(212, 175, 55, 0.45);
-  margin-bottom: 8px;
-}
-
-.empty-state p {
-  font-size: 0.88rem;
-  margin-bottom: 12px;
-}
-
-.empty-state.compact p {
-  margin-bottom: 0;
-}
-
-/* ==========================================
-   تبويب حسابي ومعلومات الصالون
-=========================================== */
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  margin-bottom: 14px;
-}
-
-.profile-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.profile-avatar {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: var(--gold-soft);
-  border: 1.5px solid var(--gold);
-  color: var(--gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.4rem;
-  flex-shrink: 0;
-}
-
-.profile-details {
-  flex: 1;
-}
-
-.profile-details h3 {
-  font-size: 1.02rem;
-  font-weight: 800;
-}
-
-.profile-details p {
-  font-size: 0.85rem;
-  color: var(--text-muted);
+  gap: 0.75rem;
   text-align: right;
 }
 
-.card-title {
-  font-size: 0.98rem;
-  font-weight: 800;
-  margin-bottom: 14px;
+.home-booking-icon {
+  width: 44px;
+  height: 44px;
+  background-color: var(--accent-tint);
+  border-radius: 12px;
   display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 8px;
+  font-size: 1.35rem;
+  color: var(--accent);
 }
 
-.card-title i {
-  color: var(--gold);
+.home-booking-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-booking-title {
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.home-booking-meta {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.home-booking-arrow {
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+/* ==========================================
+   7. شبكة الخدمات المربّعة التفاعلية (Services Grid)
+   ========================================== */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    2,
+    1fr
+  ); /* عمودين متساويين لزيادة المساحة المربعة */
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.service-card {
+  background-color: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 24px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+  overflow: hidden;
+}
+
+/* توجّه البطاقة عند تفعيلها */
+.service-card.selected {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(255, 77, 90, 0.4);
+}
+
+/* وسم التحديد المكتمل */
+.service-check-indicator {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  width: 22px;
+  height: 22px;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.65rem;
+  color: var(--white);
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.service-card.selected .service-check-indicator {
+  background-color: var(--white);
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* محتويات الخدمة */
+.service-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background-color: rgba(255, 255, 255, 0.03);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.8rem;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+  transition: var(--transition);
+}
+
+.service-card.selected .service-icon {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: var(--white);
+}
+
+.service-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--white);
+  margin-bottom: 0.25rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.service-card.selected .service-name {
+  color: var(--white);
+}
+
+.service-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.service-card.selected .service-meta-row {
+  color: var(--white);
+}
+
+.service-duration {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.service-card.selected .service-duration {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.service-price {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-top: 0.35rem;
+}
+
+.service-card.selected .service-price {
+  color: var(--white);
+}
+
+/* بطاقات السبايل الهيكل (Skeleton Loader) */
+.skeleton-card {
+  pointer-events: none;
+}
+
+.skeleton-icon,
+.skeleton-text {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+}
+
+/* ==========================================
+   8. المواعيد، التفاصيل، وواجهة الحساب (Cards)
+   ========================================== */
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 24px;
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+/* البطاقة الشخصية */
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+}
+
+.profile-avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background-color: var(--accent-tint);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 2rem;
+  color: var(--accent);
+}
+
+.profile-details {
+  flex-grow: 1;
+  text-align: right;
+}
+
+.profile-details h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.profile-details p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.icon-btn {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.icon-btn:active {
+  background-color: rgba(255, 255, 255, 0.08);
+  transform: scale(0.94);
+}
+
+/* بطاقة معلومات الصالون */
+.salon-info-card h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 1.25rem;
 }
 
 .info-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 1.15rem;
+  margin-bottom: 1.5rem;
 }
 
 .info-list li {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .info-list li i {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--bg-elevated);
-  color: var(--gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 2px;
+  color: var(--accent);
+  font-size: 1.15rem;
+  margin-top: 0.2rem;
 }
 
 .info-label {
   display: block;
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
 }
 
-.info-list strong {
-  font-size: 0.9rem;
-  font-weight: 700;
+.info-list li strong {
+  font-size: 0.95rem;
+  color: var(--white);
 }
 
+/* أزرار الاتصال والموقع */
 .contact-actions {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .btn-contact {
-  padding: 10px 8px;
-  border-radius: var(--radius-sm);
-  font-size: 0.82rem;
-  font-weight: 700;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  transition: transform 0.15s ease;
-}
-
-.btn-contact:active {
-  transform: scale(0.96);
+  padding: 0.8rem 0.5rem;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: var(--transition);
 }
 
 .btn-call {
-  background: rgba(59, 130, 246, 0.16);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background-color: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
-
-.btn-contact.btn-whatsapp {
-  background: rgba(37, 211, 102, 0.16);
-  color: #4ade80;
-  border: 1px solid rgba(37, 211, 102, 0.3);
+.btn-whatsapp {
+  background-color: rgba(37, 211, 102, 0.1);
+  color: #25d366;
+  border: 1px solid rgba(37, 211, 102, 0.2);
 }
-
 .btn-map {
-  background: var(--gold-soft);
-  color: var(--gold-light);
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  background-color: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.btn-contact:active {
+  transform: scale(0.95);
+}
+
+.btn-contact i {
+  font-size: 1.2rem;
+  margin-bottom: 0.35rem;
+}
+
+/* قائمة وبطاقات المواعيد في (مواعيدي) */
+.bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.booking-card {
+  background-color: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 24px;
+  padding: 1.25rem;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  animation: fadeIn 0.3s ease;
+}
+
+.booking-card.status-pending {
+  border-right: 4px solid var(--accent);
+}
+.booking-card.status-confirmed {
+  border-right: 4px solid #10b981;
+}
+
+.booking-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.booking-card-date {
+  font-weight: 700;
+  color: var(--white);
+  font-size: 0.95rem;
+}
+
+.booking-card-status {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.status-text-pending {
+  color: var(--accent);
+}
+.status-text-confirmed {
+  color: #34d399;
+}
+
+.booking-card-body {
+  margin-bottom: 1rem;
+}
+
+.booking-services-line {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.booking-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 /* ==========================================
-   الشريط السفلي العائم وشريط التنقل الثابت
-=========================================== */
+   9. شريط المواعيد والشريط السفلي (Bottom Overlay Bar)
+   ========================================== */
 .booking-bar {
   position: fixed;
-  bottom: calc(var(--nav-height) + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 28px);
-  max-width: 452px;
-  background: #232018;
-  border: 1.5px solid var(--gold);
-  border-radius: var(--radius-md);
-  padding: 10px 14px;
+  bottom: 84px;
+  left: 1.5rem;
+  right: 1.5rem;
+  background-color: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 1rem 1.5rem;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-  z-index: 80;
-  animation: slideUp 0.22s ease;
+  align-items: center;
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .booking-bar-info {
@@ -1144,187 +1144,344 @@ textarea:focus {
 }
 
 .bar-duration {
-  font-size: 0.78rem;
-  color: var(--text-muted);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 600;
 }
 
 .bar-duration i {
-  color: var(--gold);
+  color: var(--accent);
+  margin-left: 0.25rem;
 }
 
 .bar-price {
-  font-size: 1.05rem;
+  font-size: 1.35rem;
   font-weight: 800;
-  color: var(--gold-light);
+  color: var(--white);
 }
 
+.bar-price span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-right: 0.15rem;
+}
+
+/* شريط التنقل السفلي الأبيض العائم (Translucent Floating Nav) */
 .bottom-nav {
   position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 480px;
-  height: var(--nav-height);
-  background: rgba(24, 24, 27, 0.96);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid var(--border-color);
+  bottom: 1.25rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  background-color: var(--white);
+  border-radius: 24px;
+  height: 68px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  z-index: 85;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  z-index: 1000;
+  overflow: hidden;
 }
 
 .nav-item {
   background: transparent;
   border: none;
-  color: var(--text-muted);
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 4px;
+  align-items: center;
+  color: #64748b;
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
   position: relative;
-  transition: color 0.2s ease;
+  transition: var(--transition);
 }
 
 .nav-item i {
-  font-size: 1.2rem;
+  font-size: 1.35rem;
+  margin-bottom: 0.2rem;
+  transition: var(--transition);
 }
 
+/* تفاعل العنصر النشط */
 .nav-item.active {
-  color: var(--gold);
+  color: var(--accent);
 }
 
-.nav-item.active::before {
-  content: "";
+.nav-item.active i {
+  transform: translateY(-2px);
+  color: var(--accent);
+}
+
+.nav-dot {
   position: absolute;
-  top: 0;
-  width: 34px;
-  height: 3px;
-  border-radius: 0 0 4px 4px;
-  background: var(--gold);
+  top: 1.15rem;
+  right: 3.15rem;
+  width: 7px;
+  height: 7px;
+  background-color: var(--accent);
+  border-radius: 50%;
+  border: 1.5px solid var(--white);
 }
 
 /* ==========================================
-   4. النوافذ المنبثقة (Modals & Booking Sheet)
-=========================================== */
+   10. التقويم الشهري البيضاوي والنوافذ (Modal sheet)
+   ========================================== */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(3px);
-  z-index: 200;
+  background-color: rgba(2, 6, 23, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  justify-content: flex-end; /* تفتح من الأسفل بالكامل كـ bottom sheet */
+  flex-direction: column;
+  z-index: 1500;
+  transition: opacity 0.3s ease;
 }
 
 .modal-sheet {
-  background: var(--bg-card);
+  background-color: var(--bg-color);
+  border-top-left-radius: 32px;
+  border-top-right-radius: 32px;
+  max-height: 92vh;
   width: 100%;
-  max-width: 480px;
-  max-height: 90vh;
-  border-radius: 24px 24px 0 0;
-  border-top: 1.5px solid rgba(212, 175, 55, 0.35);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  animation: slideUp 0.25s ease;
-}
-
-.compact-sheet {
-  max-height: 75vh;
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .modal-header {
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--border-color);
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.05);
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
 }
 
 .modal-header h3 {
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  color: var(--white);
 }
 
 .modal-header h3 i {
-  color: var(--gold);
+  color: var(--accent);
+  margin-left: 0.5rem;
 }
 
 .close-btn {
-  width: 34px;
-  height: 34px;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: none;
-  background: var(--bg-elevated);
-  color: var(--text-muted);
+  display: flex;
+  justify-content: center;
+  align-items: center;
   cursor: pointer;
-  font-size: 1rem;
+  transition: var(--transition);
+}
+
+.close-btn:active {
+  transform: scale(0.9);
 }
 
 .modal-body {
-  padding: 16px 18px;
+  padding: 1.5rem;
   overflow-y: auto;
-  flex: 1;
-}
-
-.modal-footer {
-  padding: 14px 18px 18px;
-  border-top: 1px solid var(--border-color);
-  background: var(--bg-card);
+  flex-grow: 1;
 }
 
 .modal-summary-box {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  margin-bottom: 18px;
+  background-color: var(--bg-card);
+  border-radius: 20px;
+  padding: 1.15rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 .summary-services {
-  font-size: 0.84rem;
-  color: var(--text-main);
-  margin-bottom: 8px;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--white);
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
 }
 
 .summary-totals {
   display: flex;
   justify-content: space-between;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  padding-top: 8px;
-  border-top: 1px solid var(--border-color);
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  padding-top: 0.5rem;
 }
 
 .summary-totals strong {
-  color: var(--gold-light);
+  color: var(--white);
+  font-size: 1rem;
 }
 
 .booking-step {
-  margin-bottom: 18px;
+  margin-bottom: 1.5rem;
 }
 
 .booking-step h4 {
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 800;
-  margin-bottom: 10px;
+  color: var(--white);
+  margin-bottom: 0.85rem;
 }
 
+/* بطاقة التقويم الشهري البيضاء */
+.calendar-card {
+  background-color: var(--white);
+  border-radius: 24px;
+  padding: 1.25rem;
+  color: var(--bg-darker);
+  box-shadow: var(--shadow-lg);
+  border: 1.5px solid #cbd5e1;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.calendar-header strong {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--bg-darker);
+}
+
+.cal-nav-btn {
+  background: transparent;
+  border: none;
+  color: #475569;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.cal-nav-btn:active {
+  background-color: #f1f5f9;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-bottom: 0.5rem;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+}
+
+/* خلايا التقويم بالتفصيل */
+.date-btn {
+  background: transparent;
+  border: none;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  color: #334155;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: var(--transition);
+}
+
+.date-btn span {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: 0.1rem;
+}
+
+.date-btn:disabled {
+  color: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.date-btn:disabled span {
+  color: #e2e8f0;
+}
+
+/* تفاعل التحديد للتقويم البارز */
+.date-btn.active {
+  background-color: var(--accent) !important;
+  color: var(--white) !important;
+  box-shadow: 0 4px 12px rgba(255, 77, 90, 0.35);
+}
+
+.date-btn.active span {
+  color: var(--white) !important;
+}
+
+/* شرائح الأوقات المتجاوبة */
+.time-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+.time-btn {
+  background-color: var(--bg-card);
+  border: 1.5px solid rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  padding: 0.75rem 0.5rem;
+  font-weight: 700;
+  color: var(--white);
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.time-btn.active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(255, 77, 90, 0.3);
+}
+
+.time-btn.booked {
+  background-color: rgba(15, 23, 42, 0.5);
+  border-color: rgba(255, 255, 255, 0.01);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.slots-hint {
+  grid-column: span 3;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* معلومات مساعدة (متاح ومحجوز) */
 .step-title-row {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  align-items: center;
+  margin-bottom: 0.75rem;
 }
 
 .step-title-row h4 {
@@ -1334,741 +1491,27 @@ textarea:focus {
 .slot-legend {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.74rem;
-  color: var(--text-muted);
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .slot-legend .dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   display: inline-block;
 }
 
-.dot.available {
-  background: var(--gold);
+.slot-legend .dot.available {
+  background-color: var(--accent);
 }
-.dot.booked {
-  background: #4a4a52;
+.slot-legend .dot.booked {
+  background-color: var(--text-muted);
 }
 
-/* شريط اختيار التواريخ */
-.dates-strip {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scrollbar-width: none;
-}
-
-.dates-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.date-chip {
-  min-width: 68px;
-  background: var(--bg-input);
-  border: 1.5px solid var(--border-color);
-  border-radius: 12px;
-  padding: 10px 8px;
-  text-align: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-  color: var(--text-main);
-}
-
-.date-chip .day-name {
-  display: block;
-  font-size: 0.74rem;
-  color: var(--text-muted);
-}
-
-.date-chip .day-num {
-  display: block;
-  font-size: 1.12rem;
-  font-weight: 800;
-  margin: 2px 0;
-}
-
-.date-chip .month-name {
-  display: block;
-  font-size: 0.7rem;
-  color: var(--text-muted);
-}
-
-.date-chip.selected {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: #121212;
-}
-
-.date-chip.selected .day-name,
-.date-chip.selected .month-name {
-  color: #2b240d;
-  font-weight: 700;
-}
-
-.date-chip.off-day {
-  opacity: 0.38;
-  cursor: not-allowed;
-  background: #141416;
-}
-
-/* شبكة الأوقات (Time Slots) */
-.time-slots-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.slots-hint {
-  grid-column: 1 / -1;
-  text-align: center;
-  font-size: 0.84rem;
-  color: var(--text-muted);
-  padding: 16px 8px;
-  background: var(--bg-input);
-  border-radius: var(--radius-sm);
-}
-
-.slot-btn {
-  background: var(--bg-input);
-  border: 1.5px solid rgba(212, 175, 55, 0.35);
-  color: var(--text-main);
-  padding: 10px 6px;
-  border-radius: 10px;
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.18s ease;
-  direction: ltr;
-}
-
-.slot-btn:hover:not(:disabled) {
-  border-color: var(--gold);
-  background: var(--gold-soft);
-}
-
-.slot-btn.selected {
-  background: var(--gold);
-  color: #121212;
-  border-color: var(--gold);
-  font-weight: 800;
-}
-
-.slot-btn.booked,
-.slot-btn:disabled {
-  background: #19191c;
-  border-color: rgba(255, 255, 255, 0.06);
-  color: #55555e;
-  text-decoration: line-through;
-  cursor: not-allowed;
-}
-
-/* ==========================================
-   الحركات (Animations)
-=========================================== */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes slideDown {
-  from {
-    transform: translateY(-16px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-/* ==========================================
-   التجاوب مع كل الشاشات (Responsive Design)
-=========================================== */
-
-/* شاشات الموبايل الصغيرة جداً (أقل من 360px) */
-@media (max-width: 360px) {
-  .time-slots-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .contact-actions {
-    grid-template-columns: 1fr;
-  }
-
-  .booking-bar {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-  }
-}
-
-/* شاشات التابلت (768px وأكبر) */
-@media (min-width: 768px) {
-  .auth-section,
-  .blocked-section {
-    max-width: 100%;
-  }
-
-  .auth-container,
-  .blocked-card {
-    max-width: 460px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .main-app,
-  .bottom-nav {
-    max-width: 760px;
-  }
-
-  .main-app {
-    border-left: 1px solid var(--border-color);
-    border-right: 1px solid var(--border-color);
-  }
-
-  .booking-bar {
-    max-width: 716px;
-    padding: 12px 20px;
-  }
-
-  .app-header {
-    padding: 26px 26px 22px;
-  }
-
-  .app-content {
-    padding: 24px 26px;
-  }
-
-  /* تحويل الخدمات لشبكة عمودين */
-  .services-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-
-  /* توسيع شبكة الأوقات لـ 4 أعمدة */
-  .time-slots-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  /* توسيط النوافذ المنبثقة بنص الشاشة بدل الحافة السفلية */
-  .modal-overlay {
-    align-items: center;
-    padding: 20px;
-  }
-
-  .modal-sheet {
-    max-width: 560px;
-    max-height: 86vh;
-    border-radius: var(--radius-lg);
-    border: 1.5px solid rgba(212, 175, 55, 0.35);
-  }
-}
-
-/* شاشات اللابتوب والكمبيوتر (1024px وأكبر) */
-@media (min-width: 1024px) {
-  .main-app,
-  .bottom-nav {
-    max-width: 980px;
-  }
-
-  .booking-bar {
-    max-width: 928px;
-  }
-
-  .app-header {
-    padding: 30px 34px 24px;
-  }
-
-  .app-content {
-    padding: 28px 34px;
-  }
-
-  .services-grid {
-    gap: 16px;
-  }
-
-  /* السجل السابق بعمودين على الشاشات الكبيرة */
-  #past-bookings-container {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-
-  #past-bookings-container .empty-state {
-    grid-column: 1 / -1;
-  }
-
-  /* توسيع شبكة الأوقات لـ 5 أعمدة */
-  .time-slots-grid {
-    grid-template-columns: repeat(5, 1fr);
-  }
-
-  .modal-sheet {
-    max-width: 640px;
-  }
-}
-/* ==========================================
-   اللمسات الاحترافية (Splash + Offline + Confirm + Countdown)
-=========================================== */
-
-/* منع تحديد النص باللمس العشوائي مثل تطبيقات الأندرويد */
-body {
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-input,
-textarea,
-select {
-  -webkit-user-select: text;
-  user-select: text;
-}
-
-/* شاشة الترحيب السريعة (Splash Screen) */
-.splash-screen {
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(circle at center, #252014 0%, #0d0d0f 70%);
-  z-index: 10000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  transition:
-    opacity 0.38s ease,
-    visibility 0.38s ease;
-}
-
-.splash-screen.splash-hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.splash-logo {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background: rgba(212, 175, 55, 0.12);
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 32px rgba(212, 175, 55, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold);
-  font-size: 2.3rem;
-  animation: splashPulse 1.4s infinite ease-in-out;
-}
-
-.splash-title {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--text-main);
-}
-
-.splash-sub {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-
-.splash-bar {
-  width: 140px;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  overflow: hidden;
-  margin-top: 6px;
-}
-
-.splash-bar::after {
-  content: "";
-  display: block;
-  width: 55%;
-  height: 100%;
-  background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
-  border-radius: 999px;
-  animation: splashMove 1.1s infinite ease-in-out;
-}
-
-/* شريط تنبيه انقطاع الإنترنت */
-.offline-banner {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 9998;
-  background: #b91c1c;
-  color: #ffffff;
-  padding: 9px 16px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-  animation: slideDown 0.25s ease;
-}
-
-/* نافذة التأكيد المخصصة (بديل confirm) */
-.confirm-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(4px);
-  z-index: 9800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.confirm-dialog {
-  background: var(--bg-card);
-  border: 1.5px solid rgba(212, 175, 55, 0.35);
-  border-radius: var(--radius-lg);
-  width: 100%;
-  max-width: 360px;
-  padding: 24px 20px 20px;
-  text-align: center;
-  box-shadow: var(--shadow);
-  animation: fadeIn 0.2s ease;
-}
-
-.confirm-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  margin: 0 auto 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
-}
-
-.confirm-icon.gold {
-  background: var(--gold-soft);
-  color: var(--gold);
-  border: 1.5px solid rgba(212, 175, 55, 0.4);
-}
-
-.confirm-icon.danger {
-  background: var(--danger-soft);
-  color: var(--danger);
-  border: 1.5px solid rgba(239, 68, 68, 0.4);
-}
-
-.confirm-dialog h3 {
-  font-size: 1.05rem;
-  font-weight: 800;
-  margin-bottom: 6px;
-}
-
-.confirm-dialog p {
-  font-size: 0.86rem;
-  color: var(--text-muted);
-  margin-bottom: 18px;
-  line-height: 1.6;
-}
-
-.confirm-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.btn-confirm-danger {
-  background: var(--danger);
-  color: #ffffff;
-  border: none;
-  padding: 11px 16px;
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-/* العدّاد التنازلي وزر إضافة الموعد للتقويم */
-.countdown-box {
-  background: var(--gold-soft);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  color: var(--gold-light);
-  border-radius: var(--radius-sm);
-  padding: 8px 12px;
-  margin-bottom: 10px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.countdown-box.soon {
-  background: var(--success-soft);
-  border-color: rgba(34, 197, 94, 0.35);
-  color: #4ade80;
-}
-
-.booking-card-actions {
-  flex-wrap: wrap;
-}
-
-.btn-calendar {
-  background: rgba(59, 130, 246, 0.16);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  border-radius: var(--radius-sm);
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-@keyframes splashPulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-@keyframes splashMove {
-  0% {
-    transform: translateX(120%);
-  }
-  100% {
-    transform: translateX(-180%);
-  }
-}
-.splash-logo {
-  overflow: hidden;
-}
-
-.splash-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* ==========================================
-   الترحيب بالاسم + بطاقة الموعد المختصرة + نقطة التنبيه + Skeleton
-=========================================== */
-
-/* شريط التحية بالاسم حسب الوقت */
-.user-greeting-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  background: linear-gradient(
-    135deg,
-    rgba(212, 175, 55, 0.12),
-    rgba(212, 175, 55, 0.03)
-  );
-  border: 1px solid rgba(212, 175, 55, 0.25);
-  border-radius: var(--radius-md);
-  padding: 11px 14px;
-  margin-bottom: 14px;
-}
-
-.user-greeting-text {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--text-main);
-}
-
-.user-greeting-text i {
-  color: var(--gold);
-  font-size: 1.05rem;
-}
-
-.user-greeting-name {
-  color: var(--gold-light);
-}
-
-/* بطاقة الموعد القادم المختصرة في الرئيسية */
-.home-booking-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  text-align: right;
-  background: var(--bg-card);
-  border: 1.5px solid rgba(212, 175, 55, 0.45);
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-  margin-bottom: 16px;
-  cursor: pointer;
-  color: var(--text-main);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-  transition:
-    transform 0.15s ease,
-    border-color 0.2s ease;
-}
-
-.home-booking-banner:active {
-  transform: scale(0.98);
-}
-
-.home-booking-left {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-}
-
-.home-booking-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--gold-soft);
-  color: var(--gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.05rem;
-  flex-shrink: 0;
-}
-
-.home-booking-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.home-booking-title {
-  font-size: 0.78rem;
-  color: var(--gold-light);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.home-booking-meta {
-  font-size: 0.88rem;
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.home-booking-arrow {
-  color: var(--gold);
-  font-size: 0.9rem;
-  flex-shrink: 0;
-}
-
-/* نقطة التنبيه على أيقونة "مواعيدي" بالشريط السفلي */
-.nav-item {
-  position: relative;
-}
-
-.nav-dot {
-  position: absolute;
-  top: 6px;
-  right: calc(50% - 16px);
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--gold);
-  border: 2px solid var(--bg-card);
-  box-shadow: 0 0 8px rgba(212, 175, 55, 0.8);
-}
-
-.nav-dot.confirmed {
-  background: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
-}
-
-/* تأثير التحميل الهيكلي (Skeleton Loading) للخدمات */
-.skeleton-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 14px;
-  overflow: hidden;
-}
-
-.skeleton-icon,
-.skeleton-line {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.11) 50%,
-    rgba(255, 255, 255, 0.04) 75%
-  );
-  background-size: 200% 100%;
-  animation: skeletonShimmer 1.3s infinite linear;
-}
-
-.skeleton-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  flex-shrink: 0;
-}
-
-.skeleton-lines {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.skeleton-line {
-  height: 12px;
-  border-radius: 6px;
-}
-
-.skeleton-line.w-60 {
-  width: 60%;
-  height: 14px;
-}
-.skeleton-line.w-85 {
-  width: 85%;
-}
-.skeleton-line.w-40 {
-  width: 40%;
-}
-
-@keyframes skeletonShimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+.modal-footer {
+  padding: 1.25rem 1.5rem;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.05);
 }
