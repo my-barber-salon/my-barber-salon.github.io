@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <meta name="theme-color" content="#121212" />
+    <meta name="theme-color" content="#0f172a" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
@@ -48,36 +48,50 @@
       <div class="splash-bar"></div>
     </div>
 
-    <!-- تطبيق فوري للاسم والشعار المحفوظين بدون أي وميض -->
+    <!-- تطبيق فوري للاسم والشعار المحفوظين وإخفاء سلس لشاشة الترحيب -->
     <script>
       (function () {
         try {
           var raw = localStorage.getItem("barber_salon_branding_v1");
-          if (!raw) return;
-          var data = JSON.parse(raw);
-          if (data.salonName) {
-            document.title = "لوحة التحكم • " + data.salonName;
-            var nameEl = document.getElementById("splash-salon-name");
-            if (nameEl) nameEl.textContent = data.salonName;
-          }
-          if (data.splashSubtitle) {
-            var subEl = document.getElementById("splash-subtitle");
-            if (subEl) subEl.textContent = data.splashSubtitle;
-          }
-          if (data.logoUrl) {
-            var logoWrap = document.getElementById("splash-logo-wrap");
-            if (logoWrap) {
-              var img = document.createElement("img");
-              img.src = data.logoUrl;
-              img.alt = data.salonName || "";
-              img.onerror = function () {
-                logoWrap.innerHTML = '<i class="fa-solid fa-user-shield"></i>';
-              };
-              logoWrap.innerHTML = "";
-              logoWrap.appendChild(img);
+          if (raw) {
+            var data = JSON.parse(raw);
+            if (data.salonName) {
+              document.title = "لوحة التحكم • " + data.salonName;
+              var nameEl = document.getElementById("splash-salon-name");
+              if (nameEl) nameEl.textContent = data.salonName;
+            }
+            if (data.splashSubtitle) {
+              var subEl = document.getElementById("splash-subtitle");
+              if (subEl) subEl.textContent = data.splashSubtitle;
+            }
+            if (data.logoUrl) {
+              var logoWrap = document.getElementById("splash-logo-wrap");
+              if (logoWrap) {
+                var img = document.createElement("img");
+                img.src = data.logoUrl;
+                img.alt = data.salonName || "";
+                img.onerror = function () {
+                  logoWrap.innerHTML =
+                    '<i class="fa-solid fa-user-shield"></i>';
+                };
+                logoWrap.innerHTML = "";
+                logoWrap.appendChild(img);
+              }
             }
           }
         } catch (_) {}
+
+        window.addEventListener("DOMContentLoaded", function () {
+          setTimeout(function () {
+            var splash = document.getElementById("splash-screen");
+            if (!splash || splash.dataset.hidden === "1") return;
+            splash.dataset.hidden = "1";
+            splash.classList.add("splash-hidden");
+            setTimeout(function () {
+              if (splash && splash.parentNode) splash.remove();
+            }, 250);
+          }, 300);
+        });
       })();
     </script>
 
