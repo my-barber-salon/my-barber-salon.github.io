@@ -1,4 +1,4 @@
-const CACHE_NAME = "barber-salon-v7";
+const CACHE_NAME = "barber-salon-v9";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -12,21 +12,6 @@ const STATIC_ASSETS = [
   "./manifest.json",
   "./manifest-admin.json",
 ];
-
-function fetchWithTimeout(url, options = {}, timeoutMs = 3000) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
-    fetch(url, options)
-      .then((res) => {
-        clearTimeout(timer);
-        resolve(res);
-      })
-      .catch((err) => {
-        clearTimeout(timer);
-        reject(err);
-      });
-  });
-}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -65,7 +50,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // الصور: من الكاش فوراً لو موجودة، وإلا من النت مع حفظها
   if (url.pathname.includes("/assets/")) {
     event.respondWith(
       caches.match(req).then((cached) => {
@@ -82,16 +66,26 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // ملفات الكود: نت بمهلة 3 ثوانٍ، ولو بطيء يرجع للكاش فوراً
   event.respondWith(
-    fetchWithTimeout(req.url, { cache: "no-cache" }, 3000)
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200) {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return networkRes;
-      })
-      .catch(() => caches.match(req)),
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req.url, { cache: "no-cache" }).then(
+        (networkRes) => {
+          if (networkRes && networkRes.status === 200) {
+            const copy = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return networkRes;
+        },
+      );
+
+      if (!cached) {
+        return networkFetch;
+      }
+
+      return Promise.race([
+        networkFetch.catch(() => cached),
+        new Promise((resolve) => setTimeout(() => resolve(cached), 4000)),
+      ]);
+    }),
   );
 });

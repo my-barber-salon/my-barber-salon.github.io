@@ -211,7 +211,7 @@ function initHeroSlider() {
 
   const resetTimer = () => {
     if (timer) clearInterval(timer);
-    timer = setInterval(() => goToSlide(currentIndex + 1), 2000);
+    timer = setInterval(() => goToSlide(currentIndex + 1), 3000);
   };
 
   els.heroDots.addEventListener("click", (e) => {

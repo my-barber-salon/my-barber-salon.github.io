@@ -11,7 +11,7 @@ const firebaseConfig = {
   projectId: "barber-salon-app-85c29",
   storageBucket: "barber-salon-app-85c29.firebasestorage.app",
   messagingSenderId: "509383156041",
-  appId: "1:509383156041:web:842cce06867a7ad2577a98"
+  appId: "1:509383156041:web:842cce06867a7ad2577a98",
 };
 
 // تهيئة التطبيق وخدمات Firebase
@@ -42,8 +42,8 @@ export const DEFAULT_SETTINGS = {
   offDays: [5],
   isBookingOpen: true,
   autoConfirm: false,
-  maxAdvanceDays: 7,
-  cancelHoursBefore: 2
+  maxAdvanceDays: 30,
+  cancelHoursBefore: 2,
 };
 
 // حفظ وقراءة هوية الصالون محلياً للعرض الفوري في شاشة الترحيب بدون وميض
@@ -53,7 +53,7 @@ export function saveBrandingCache(settings = {}) {
       salonName: settings.salonName || "",
       salonTagline: settings.salonTagline || "",
       splashSubtitle: settings.splashSubtitle || "",
-      logoUrl: settings.logoUrl || ""
+      logoUrl: settings.logoUrl || "",
     };
     localStorage.setItem(BRANDING_CACHE_KEY, JSON.stringify(payload));
   } catch (_) {}
@@ -75,12 +75,22 @@ export const DAY_NAMES_AR = [
   "الأربعاء",
   "الخميس",
   "الجمعة",
-  "السبت"
+  "السبت",
 ];
 
 export const MONTH_NAMES_AR = [
-  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر",
 ];
 
 export const STATUS_LABELS = {
@@ -88,7 +98,7 @@ export const STATUS_LABELS = {
   confirmed: "مؤكد",
   completed: "مكتمل",
   cancelled: "ملغي",
-  no_show: "لم يحضر"
+  no_show: "لم يحضر",
 };
 
 // ==========================================
@@ -196,7 +206,7 @@ export function computeTimeSlots({
   settings,
   bookings = [],
   blockedSlots = [],
-  ignoreOffDays = false
+  ignoreOffDays = false,
 }) {
   const [y, m, d] = dateStr.split("-").map(Number);
   const dayOfWeek = new Date(y, m - 1, d).getDay();
@@ -217,15 +227,19 @@ export function computeTimeSlots({
   const duration = Math.max(Number(totalDuration) || interval, interval);
 
   const activeBookings = bookings
-    .filter((b) => b.date === dateStr && (b.status === "pending" || b.status === "confirmed"))
+    .filter(
+      (b) =>
+        b.date === dateStr &&
+        (b.status === "pending" || b.status === "confirmed"),
+    )
     .map((b) => ({
       start: timeToMinutes(b.startTime),
-      end: timeToMinutes(b.endTime)
+      end: timeToMinutes(b.endTime),
     }));
 
   const blockedRanges = dayBlocks.map((b) => ({
     start: timeToMinutes(b.startTime),
-    end: timeToMinutes(b.endTime)
+    end: timeToMinutes(b.endTime),
   }));
 
   const now = new Date();
@@ -244,12 +258,18 @@ export function computeTimeSlots({
       reason = "past";
     }
 
-    if (available && activeBookings.some((b) => t < b.end && slotEnd > b.start)) {
+    if (
+      available &&
+      activeBookings.some((b) => t < b.end && slotEnd > b.start)
+    ) {
       available = false;
       reason = "booked";
     }
 
-    if (available && blockedRanges.some((bl) => t < bl.end && slotEnd > bl.start)) {
+    if (
+      available &&
+      blockedRanges.some((bl) => t < bl.end && slotEnd > bl.start)
+    ) {
       available = false;
       reason = "blocked";
     }
@@ -258,7 +278,7 @@ export function computeTimeSlots({
       startTime: minutesToTime(t),
       endTime: minutesToTime(slotEnd),
       available,
-      reason
+      reason,
     });
   }
 
@@ -276,7 +296,7 @@ export function showToast(message, type = "info") {
     success: "fa-circle-check",
     error: "fa-circle-xmark",
     warning: "fa-triangle-exclamation",
-    info: "fa-circle-info"
+    info: "fa-circle-info",
   };
 
   const toast = document.createElement("div");
@@ -334,7 +354,7 @@ export function customConfirm({
   message = "هل أنت متأكد من المتابعة؟",
   confirmText = "نعم، متابعة",
   cancelText = "إلغاء",
-  danger = false
+  danger = false,
 } = {}) {
   return new Promise((resolve) => {
     let overlay = document.getElementById("custom-confirm-overlay");

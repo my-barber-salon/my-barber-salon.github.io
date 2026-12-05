@@ -595,7 +595,7 @@ img {
   object-fit: cover;
   object-position: center 30%;
   transform: scale(1);
-  transition: transform 2.2s ease-out;
+  transition: transform 3.2s ease-out;
 }
 
 .hero-slide.active img {
