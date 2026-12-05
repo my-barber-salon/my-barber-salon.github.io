@@ -198,7 +198,7 @@ const els = {
 // ==========================================
 function tryHideSplash() {
   if (state.authReady && state.settingsReady) {
-    setTimeout(hideSplashScreen, 400);
+    setTimeout(hideSplashScreen, 200);
   }
 }
 
@@ -263,7 +263,7 @@ function init() {
   bindUIEvents();
   watchGeneralSettings();
 
-  setTimeout(hideSplashScreen, 2600);
+  setTimeout(hideSplashScreen, 1200);
 
   subscribeAuth(async (user) => {
     cleanupAdminListeners();
@@ -389,9 +389,12 @@ function startAdminListeners() {
       const list = snap.docs
         .map((d) => ({ id: d.id, ...d.data() }))
         .filter((u) => u.role !== "admin");
-      list.sort((a, b) =>
-        (a.fullName || "").localeCompare(b.fullName || "", "ar"),
-      );
+      list.sort((a, b) => {
+        const aSec = a.createdAt?.seconds || 0;
+        const bSec = b.createdAt?.seconds || 0;
+        if (bSec !== aSec) return bSec - aSec;
+        return (a.fullName || "").localeCompare(b.fullName || "", "ar");
+      });
       state.clients = list;
       renderDashboardStats();
       renderClientsAdmin();
@@ -573,7 +576,6 @@ function renderDashboard() {
     dayList = dayList.filter((b) => b.status === state.filterStatus);
   }
 
-  // فلتر البحث السريع بالاسم أو الرقم
   const q = (state.bookingSearch || "").trim().toLowerCase();
   if (q) {
     const qDigits = normalizePhone(q);
@@ -892,7 +894,7 @@ function renderServicesAdmin() {
         </div>
 
         <div class="srv-badges">
-          <span><i class="fa-regular fa-clock" style="color:var(--gold)"></i> ${s.duration} دقيقة</span>
+          <span><i class="fa-regular fa-clock" style="color:var(--accent)"></i> ${s.duration} دقيقة</span>
           <span class="srv-price-badge">${formatPrice(s.price)} ${escapeHtml(currency)}</span>
           <span class="muted-text" style="margin-right:auto;">${s.isActive === false ? "مخفية" : "ظاهرة"}</span>
         </div>
@@ -946,14 +948,21 @@ function renderClientsAdmin() {
   const statusFilter = els.clientFilterStatus.value;
 
   const filtered = state.clients.filter((c) => {
+    const clientBookingsCount = state.bookings.filter(
+      (b) => b.userId === c.uid || b.userId === c.id,
+    ).length;
+
     const matchesSearch =
       !q ||
       (c.fullName || "").toLowerCase().includes(q) ||
       (c.phone || "").includes(q);
+
     const matchesStatus =
       statusFilter === "all" ||
       (statusFilter === "blocked" && c.isBlocked) ||
-      (statusFilter === "active" && !c.isBlocked);
+      (statusFilter === "active" && !c.isBlocked) ||
+      (statusFilter === "no_bookings" && clientBookingsCount === 0);
+
     return matchesSearch && matchesStatus;
   });
 
@@ -974,6 +983,15 @@ function renderClientsAdmin() {
       ).length;
       const cleanPhone = normalizePhone(c.phone);
       const waPhone = formatWhatsAppPhone(c.phone);
+      const joinedDate = c.createdAt?.toDate
+        ? formatDateAr(getLocalDateStr(c.createdAt.toDate()))
+        : "";
+
+      const statusBadge = c.isBlocked
+        ? `<span class="b-status-pill cancelled">محظور</span>`
+        : clientBookingsCount === 0
+          ? `<span class="b-status-pill pending">حساب جديد</span>`
+          : `<span class="b-status-pill confirmed">نشط</span>`;
 
       return `
         <div class="client-card ${c.isBlocked ? "is-blocked" : ""}">
@@ -982,8 +1000,9 @@ function renderClientsAdmin() {
             <div class="client-meta">
               <h3>${escapeHtml(c.fullName || "زبون")}</h3>
               <p>${escapeHtml(c.phone || "")}</p>
+              ${joinedDate ? `<small class="muted-text">انضم: ${escapeHtml(joinedDate)}</small>` : ""}
             </div>
-            ${c.isBlocked ? `<span class="b-status-pill cancelled">محظور</span>` : `<span class="b-status-pill confirmed">نشط</span>`}
+            ${statusBadge}
           </div>
 
           <div class="client-stats">
@@ -1064,7 +1083,7 @@ function populateSettingsForm() {
 
   els.setBookingOpen.checked = s.isBookingOpen !== false;
   els.setAutoConfirm.checked = Boolean(s.autoConfirm);
-  els.setMaxAdvanceDays.value = s.maxAdvanceDays ?? 7;
+  els.setMaxAdvanceDays.value = s.maxAdvanceDays ?? 30;
   els.setCancelHours.value = s.cancelHoursBefore ?? 2;
 }
 
@@ -1542,7 +1561,7 @@ function bindUIEvents() {
       autoConfirm: els.setAutoConfirm.checked,
       maxAdvanceDays: Math.max(
         1,
-        Math.min(30, Number(els.setMaxAdvanceDays.value) || 7),
+        Math.min(30, Number(els.setMaxAdvanceDays.value) || 30),
       ),
       cancelHoursBefore: Math.max(0, Number(els.setCancelHours.value) || 0),
       updatedAt: serverTimestamp(),
