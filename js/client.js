@@ -63,6 +63,8 @@ const state = {
   myBookings: [],
   selectedDate: null,
   selectedSlot: null,
+  calYear: null,
+  calMonth: null,
   isSubmittingBooking: false,
   justLoggedIn: false,
   authReady: false,
@@ -85,6 +87,11 @@ const els = {
   authSection: document.getElementById("auth-section"),
   blockedSection: document.getElementById("blocked-section"),
   mainApp: document.getElementById("main-app"),
+
+  // Hero Slider
+  appHeader: document.getElementById("app-header"),
+  heroSlides: document.getElementById("hero-slides"),
+  heroDots: document.getElementById("hero-dots"),
 
   // Greeting & Home Booking Banner
   userGreetingBar: document.getElementById("user-greeting-bar"),
@@ -149,12 +156,15 @@ const els = {
   navItems: document.querySelectorAll(".nav-item"),
   tabPanels: document.querySelectorAll(".tab-panel"),
 
-  // Booking Modal
+  // Booking Modal & Calendar
   bookingModal: document.getElementById("booking-modal"),
   closeBookingModal: document.getElementById("close-booking-modal"),
   modalServicesSummary: document.getElementById("modal-services-summary"),
   modalTotalDuration: document.getElementById("modal-total-duration"),
   modalTotalPrice: document.getElementById("modal-total-price"),
+  calPrevMonth: document.getElementById("cal-prev-month"),
+  calMonthLabel: document.getElementById("cal-month-label"),
+  calNextMonth: document.getElementById("cal-next-month"),
   datesStrip: document.getElementById("dates-strip"),
   timeSlotsGrid: document.getElementById("time-slots-grid"),
   bookingNotes: document.getElementById("booking-notes"),
@@ -169,7 +179,7 @@ const els = {
 };
 
 // ==========================================
-// 1. تهيئة التطبيق والمستمعات العامة
+// 1. تهيئة التطبيق والسلايدر والمستمعات العامة
 // ==========================================
 function tryHideSplash() {
   if (state.authReady && state.settingsReady) {
@@ -177,8 +187,60 @@ function tryHideSplash() {
   }
 }
 
+function initHeroSlider() {
+  if (!els.appHeader || !els.heroSlides || !els.heroDots) return;
+  const slides = Array.from(els.heroSlides.querySelectorAll(".hero-slide"));
+  const dots = Array.from(els.heroDots.querySelectorAll(".hero-dot"));
+  if (slides.length <= 1) return;
+
+  let currentIndex = 0;
+  let timer = null;
+  let touchStartX = 0;
+
+  const goToSlide = (index) => {
+    currentIndex = (index + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("active", i === currentIndex));
+    dots.forEach((d, i) => d.classList.toggle("active", i === currentIndex));
+  };
+
+  const resetTimer = () => {
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => goToSlide(currentIndex + 1), 4500);
+  };
+
+  els.heroDots.addEventListener("click", (e) => {
+    const dot = e.target.closest(".hero-dot");
+    if (!dot) return;
+    triggerHaptic(8);
+    goToSlide(Number(dot.dataset.slide) || 0);
+    resetTimer();
+  });
+
+  els.appHeader.addEventListener(
+    "touchstart",
+    (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    },
+    { passive: true },
+  );
+
+  els.appHeader.addEventListener(
+    "touchend",
+    (e) => {
+      const diff = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diff) < 35) return;
+      goToSlide(diff > 0 ? currentIndex + 1 : currentIndex - 1);
+      resetTimer();
+    },
+    { passive: true },
+  );
+
+  resetTimer();
+}
+
 function init() {
   initOfflineBanner();
+  initHeroSlider();
 
   const cached = getBrandingCache();
   if (cached) {
@@ -186,9 +248,7 @@ function init() {
     applySettingsToUI();
   }
 
-  // عرض بطاقات التحميل الهيكلية ريثما تصل الخدمات
   renderServices();
-
   bindUIEvents();
   watchPublicSettings();
   watchPublicServices();
@@ -306,6 +366,7 @@ function watchPublicSettings() {
         !els.bookingModal.classList.contains("hidden") &&
         state.selectedDate
       ) {
+        renderCalendar();
         renderTimeSlots();
       }
       state.settingsReady = true;
@@ -440,7 +501,7 @@ function applySettingsToUI() {
 }
 
 // ==========================================
-// 3. عرض الخدمات (+ Skeleton Loading)
+// 3. عرض الخدمات المربّعة (+ Skeleton Loading)
 // ==========================================
 function renderServices() {
   const currency = state.settings.currency || "ل.س";
@@ -449,13 +510,11 @@ function renderServices() {
     els.servicesList.innerHTML = Array.from({ length: 4 })
       .map(
         () => `
-        <div class="skeleton-card">
-          <div class="skeleton-icon"></div>
-          <div class="skeleton-lines">
-            <div class="skeleton-line w-60"></div>
-            <div class="skeleton-line w-85"></div>
-            <div class="skeleton-line w-40"></div>
-          </div>
+        <div class="service-card skeleton-card">
+          <div class="service-icon skeleton-icon"></div>
+          <div class="skeleton-text" style="width:72%; height:14px; margin-bottom:8px;"></div>
+          <div class="skeleton-text" style="width:45%; height:11px; margin-bottom:8px;"></div>
+          <div class="skeleton-text" style="width:55%; height:14px;"></div>
         </div>
       `,
       )
@@ -465,7 +524,7 @@ function renderServices() {
 
   if (!state.services.length) {
     els.servicesList.innerHTML = `
-      <div class="empty-state">
+      <div class="empty-state" style="grid-column: 1 / -1;">
         <i class="fa-solid fa-scissors"></i>
         <p>لا توجد خدمات مضافة حالياً. سيتم إضافتها قريباً من إدارة الصالون.</p>
       </div>
@@ -479,16 +538,14 @@ function renderServices() {
       const iconClass = srv.icon || "fa-scissors";
       return `
         <div class="service-card ${selected ? "selected" : ""}" data-service-id="${escapeHtml(srv.id)}">
+          <div class="service-check-indicator"><i class="fa-solid fa-check"></i></div>
           <div class="service-icon"><i class="fa-solid ${escapeHtml(iconClass)}"></i></div>
-          <div class="service-info">
-            <h3>${escapeHtml(srv.name)}</h3>
-            ${srv.description ? `<p class="service-desc">${escapeHtml(srv.description)}</p>` : ""}
-            <div class="service-meta">
-              <span><i class="fa-regular fa-clock"></i> ${Number(srv.duration) || 30} دقيقة</span>
-              <span class="service-price">${formatPrice(srv.price)} ${escapeHtml(currency)}</span>
-            </div>
+          <h3 class="service-name">${escapeHtml(srv.name)}</h3>
+          ${srv.description ? `<p class="service-desc">${escapeHtml(srv.description)}</p>` : ""}
+          <div class="service-meta-row">
+            <span class="service-duration"><i class="fa-regular fa-clock"></i> ${Number(srv.duration) || 30} دقيقة</span>
+            <span class="service-price">${formatPrice(srv.price)} ${escapeHtml(currency)}</span>
           </div>
-          <div class="service-check"><i class="fa-solid fa-check"></i></div>
         </div>
       `;
     })
@@ -535,7 +592,7 @@ function updateBookingBar() {
 }
 
 // ==========================================
-// 4. نافذة الحجز وحساب الأوقات المتاحة
+// 4. نافذة الحجز، التقويم الشهري الأبيض، وحساب الأوقات
 // ==========================================
 function openBookingModal() {
   if (state.settings.isBookingOpen === false) {
@@ -571,9 +628,11 @@ function openBookingModal() {
 
   state.selectedDate = null;
   state.selectedSlot = null;
+  state.calYear = null;
+  state.calMonth = null;
   els.confirmBookingBtn.disabled = true;
 
-  renderDatesStrip();
+  renderCalendar();
   els.bookingModal.classList.remove("hidden");
 }
 
@@ -584,7 +643,7 @@ function closeBookingModal() {
   state.selectedSlot = null;
 }
 
-function renderDatesStrip() {
+function renderCalendar() {
   const maxDays = Math.max(
     1,
     Math.min(30, Number(state.settings.maxAdvanceDays) || 7),
@@ -592,46 +651,102 @@ function renderDatesStrip() {
   const offDays = Array.isArray(state.settings.offDays)
     ? state.settings.offDays.map(Number)
     : [];
+
   const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const maxDate = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate() + maxDays - 1,
+  );
 
-  let html = "";
   let firstAvailableDate = null;
-
   for (let i = 0; i < maxDays; i++) {
     const dt = new Date(
       today.getFullYear(),
       today.getMonth(),
       today.getDate() + i,
     );
-    const dateStr = getLocalDateStr(dt);
-    const dayIdx = dt.getDay();
-    const isOff = offDays.includes(dayIdx);
-
-    if (!isOff && !firstAvailableDate) {
-      firstAvailableDate = dateStr;
+    if (!offDays.includes(dt.getDay())) {
+      firstAvailableDate = dt;
+      break;
     }
+  }
 
-    const dayLabel =
-      i === 0 ? "اليوم" : i === 1 ? "غداً" : DAY_NAMES_AR[dayIdx];
+  if (state.calYear === null || state.calMonth === null) {
+    const base = firstAvailableDate || today;
+    state.calYear = base.getFullYear();
+    state.calMonth = base.getMonth();
+  }
+
+  const year = state.calYear;
+  const month = state.calMonth;
+
+  if (els.calMonthLabel) {
+    els.calMonthLabel.textContent = `${MONTH_NAMES_AR[month]} ${year}`;
+  }
+
+  const minMonthKey = today.getFullYear() * 12 + today.getMonth();
+  const maxMonthKey = maxDate.getFullYear() * 12 + maxDate.getMonth();
+  const curMonthKey = year * 12 + month;
+
+  if (els.calPrevMonth) els.calPrevMonth.disabled = curMonthKey <= minMonthKey;
+  if (els.calNextMonth) els.calNextMonth.disabled = curMonthKey >= maxMonthKey;
+
+  const firstDayOfMonth = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  // السبت = 0 ... الجمعة = 6
+  const leadingBlanks = (firstDayOfMonth.getDay() + 1) % 7;
+
+  let html = "";
+  for (let i = 0; i < leadingBlanks; i++) {
+    html += `<div class="cal-empty" aria-hidden="true"></div>`;
+  }
+
+  const todayStr = getLocalDateStr(today);
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dt = new Date(year, month, day);
+    const dateStr = getLocalDateStr(dt);
+    const isPast = dt < today;
+    const isAfterMax = dt > maxDate;
+    const isOff = offDays.includes(dt.getDay());
+    const isDisabled = isPast || isAfterMax || isOff;
+    const isSelected = state.selectedDate === dateStr;
+    const isToday = dateStr === todayStr;
+
+    const subLabel =
+      isOff && !isPast && !isAfterMax ? "عطلة" : isToday ? "اليوم" : "";
+
     html += `
       <button type="button"
-        class="date-chip ${isOff ? "off-day" : ""}"
+        class="date-btn ${isSelected ? "active" : ""} ${isToday ? "is-today" : ""}"
         data-date="${dateStr}"
-        ${isOff ? "disabled" : ""}>
-        <span class="day-name">${dayLabel}</span>
-        <span class="day-num">${dt.getDate()}</span>
-        <span class="month-name">${isOff ? "عطلة" : MONTH_NAMES_AR[dt.getMonth()]}</span>
+        ${isDisabled ? "disabled" : ""}>
+        ${day}
+        ${subLabel ? `<span>${subLabel}</span>` : ""}
       </button>
     `;
   }
 
   els.datesStrip.innerHTML = html;
 
-  if (firstAvailableDate) {
-    selectBookingDate(firstAvailableDate);
-  } else {
-    els.timeSlotsGrid.innerHTML = `<p class="slots-hint">لا توجد أيام عمل متاحة حالياً</p>`;
+  if (!state.selectedDate) {
+    if (firstAvailableDate) {
+      selectBookingDate(getLocalDateStr(firstAvailableDate));
+    } else {
+      els.timeSlotsGrid.innerHTML = `<p class="slots-hint">لا توجد أيام عمل متاحة حالياً</p>`;
+    }
   }
+}
+
+function changeCalendarMonth(delta) {
+  if (state.calYear === null || state.calMonth === null) return;
+  const next = new Date(state.calYear, state.calMonth + delta, 1);
+  state.calYear = next.getFullYear();
+  state.calMonth = next.getMonth();
+  triggerHaptic(8);
+  renderCalendar();
 }
 
 function selectBookingDate(dateStr) {
@@ -639,8 +754,8 @@ function selectBookingDate(dateStr) {
   state.selectedSlot = null;
   els.confirmBookingBtn.disabled = true;
 
-  els.datesStrip.querySelectorAll(".date-chip").forEach((chip) => {
-    chip.classList.toggle("selected", chip.dataset.date === dateStr);
+  els.datesStrip.querySelectorAll(".date-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.date === dateStr);
   });
 
   els.timeSlotsGrid.innerHTML = `<p class="slots-hint"><i class="fa-solid fa-spinner fa-spin"></i> جاري فحص الأوقات المتاحة...</p>`;
@@ -719,10 +834,10 @@ function renderTimeSlots() {
     .map((sl) => {
       const isSelected =
         state.selectedSlot && state.selectedSlot.startTime === sl.startTime;
-      const cls = !sl.available ? "booked" : isSelected ? "selected" : "";
+      const cls = !sl.available ? "booked" : isSelected ? "active" : "";
       return `
         <button type="button"
-          class="slot-btn ${cls}"
+          class="time-btn ${cls}"
           data-start="${sl.startTime}"
           data-end="${sl.endTime}"
           ${!sl.available ? "disabled" : ""}>
@@ -929,7 +1044,6 @@ function watchMyBookings(uid) {
 function updateHomeBookingAndBadge(activeList) {
   const nextBooking = activeList[0] || null;
 
-  // نقطة التنبيه على أيقونة "مواعيدي" بالشريط السفلي
   if (els.navBookingsDot) {
     els.navBookingsDot.classList.toggle("hidden", !nextBooking);
     els.navBookingsDot.classList.toggle(
@@ -938,7 +1052,6 @@ function updateHomeBookingAndBadge(activeList) {
     );
   }
 
-  // بطاقة الموعد القادم المختصرة في الرئيسية
   if (els.homeBookingBanner) {
     if (!nextBooking) {
       els.homeBookingBanner.classList.add("hidden");
@@ -972,7 +1085,7 @@ function renderMyBookings() {
       <div class="empty-state">
         <i class="fa-solid fa-chair"></i>
         <p>لا يوجد لديك موعد محجوز حالياً</p>
-        <button type="button" class="btn-outline-gold" data-go-services>
+        <button type="button" class="btn-outline-accent" data-go-services>
           احجز موعدك الآن
         </button>
       </div>
@@ -990,13 +1103,13 @@ function renderMyBookings() {
         const calUrl = buildCalendarUrl(b);
 
         return `
-          <div class="booking-card active-card">
+          <div class="booking-card status-${escapeHtml(b.status)}">
             <div class="booking-card-top">
               <div class="booking-date-time">
                 <i class="fa-regular fa-calendar"></i>
                 <span>${formatDateAr(b.date)}</span>
               </div>
-              <span class="booking-status ${b.status}">${STATUS_LABELS[b.status] || b.status}</span>
+              <span class="booking-status ${escapeHtml(b.status)}">${STATUS_LABELS[b.status] || b.status}</span>
             </div>
 
             <div class="countdown-box ${countdown.isSoon ? "soon" : ""}"
@@ -1006,13 +1119,13 @@ function renderMyBookings() {
               <span>${escapeHtml(countdown.text)}</span>
             </div>
 
-            <div class="booking-card-meta" style="margin-bottom:10px;">
-              <span><i class="fa-regular fa-clock" style="color:var(--gold)"></i> ${formatTime12h(b.startTime)} - ${formatTime12h(b.endTime)} (${b.totalDuration} د)</span>
+            <div class="booking-card-meta">
+              <span><i class="fa-regular fa-clock"></i> ${formatTime12h(b.startTime)} - ${formatTime12h(b.endTime)} (${b.totalDuration} د)</span>
               <strong>${formatPrice(b.totalPrice)} ${escapeHtml(currency)}</strong>
             </div>
 
             <div class="booking-services-tags">${tags}</div>
-            ${b.notes ? `<p class="service-desc">ملاحظتك: ${escapeHtml(b.notes)}</p>` : ""}
+            ${b.notes ? `<p class="booking-note">ملاحظتك: ${escapeHtml(b.notes)}</p>` : ""}
 
             <div class="booking-card-actions">
               <a href="${calUrl}" target="_blank" class="btn-calendar">
@@ -1020,12 +1133,12 @@ function renderMyBookings() {
               </a>
               ${
                 cleanWa
-                  ? `<a href="https://wa.me/${cleanWa}?text=${waMsg}" target="_blank" class="btn-contact btn-whatsapp">
+                  ? `<a href="https://wa.me/${cleanWa}?text=${waMsg}" target="_blank" class="btn-wa-inline">
                        <i class="fa-brands fa-whatsapp"></i> واتساب الصالون
                      </a>`
                   : ""
               }
-              <button type="button" class="btn-danger-outline" style="margin-top:0; flex-basis:100%;" data-cancel-booking="${b.id}">
+              <button type="button" class="btn-danger-outline btn-full" data-cancel-booking="${b.id}">
                 <i class="fa-solid fa-xmark"></i> إلغاء الموعد
               </button>
             </div>
@@ -1059,7 +1172,7 @@ function renderMyBookings() {
                 <i class="fa-regular fa-calendar"></i>
                 <span>${formatDateAr(b.date)} • ${formatTime12h(b.startTime)}</span>
               </div>
-              <span class="booking-status ${b.status}">${STATUS_LABELS[b.status] || b.status}</span>
+              <span class="booking-status ${escapeHtml(b.status)}">${STATUS_LABELS[b.status] || b.status}</span>
             </div>
 
             <div class="booking-services-tags">${tags}</div>
@@ -1072,7 +1185,7 @@ function renderMyBookings() {
             ${
               serviceIdsStr
                 ? `<div class="booking-card-actions">
-                     <button type="button" class="btn-outline-gold" data-rebook-ids="${escapeHtml(serviceIdsStr)}">
+                     <button type="button" class="btn-outline-accent btn-full" data-rebook-ids="${escapeHtml(serviceIdsStr)}">
                        <i class="fa-solid fa-rotate-right"></i> احجز نفس الخدمات مجدداً
                      </button>
                    </div>`
@@ -1257,7 +1370,7 @@ function bindUIEvents() {
 
   els.servicesList.addEventListener("click", (e) => {
     const card = e.target.closest(".service-card");
-    if (!card) return;
+    if (!card || card.classList.contains("skeleton-card")) return;
     if (state.settings.isBookingOpen === false) {
       showToast("الحجز متوقف مؤقتاً حالياً", "warning");
       return;
@@ -1280,15 +1393,22 @@ function bindUIEvents() {
     if (e.target === els.bookingModal) closeBookingModal();
   });
 
+  if (els.calPrevMonth) {
+    els.calPrevMonth.addEventListener("click", () => changeCalendarMonth(-1));
+  }
+  if (els.calNextMonth) {
+    els.calNextMonth.addEventListener("click", () => changeCalendarMonth(1));
+  }
+
   els.datesStrip.addEventListener("click", (e) => {
-    const chip = e.target.closest(".date-chip");
-    if (!chip || chip.disabled) return;
+    const btn = e.target.closest(".date-btn");
+    if (!btn || btn.disabled) return;
     triggerHaptic(12);
-    selectBookingDate(chip.dataset.date);
+    selectBookingDate(btn.dataset.date);
   });
 
   els.timeSlotsGrid.addEventListener("click", (e) => {
-    const btn = e.target.closest(".slot-btn");
+    const btn = e.target.closest(".time-btn");
     if (!btn || btn.disabled) return;
 
     triggerHaptic(15);
@@ -1297,8 +1417,8 @@ function bindUIEvents() {
       endTime: btn.dataset.end,
     };
 
-    els.timeSlotsGrid.querySelectorAll(".slot-btn").forEach((b) => {
-      b.classList.toggle("selected", b === btn);
+    els.timeSlotsGrid.querySelectorAll(".time-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
     });
     els.confirmBookingBtn.disabled = false;
   });
