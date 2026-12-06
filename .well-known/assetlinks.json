@@ -5,7 +5,7 @@
       "namespace": "android_app",
       "package_name": "io.github.my_barber_salon.client",
       "sha256_cert_fingerprints": [
-        "CC:B2:5B:0F:D3:50:CA:25:10:B6:5A:80:E6:04:76:A4:58:A4:6C:B2:B6:D3:46:F4:9F:56:6E:5A:69:1F:9C:0B"
+        "10:AC:5D:0C:EF:E6:88:19:57:49:8C:C1:31:F0:4C:F6:EC:B9:09:69:43:F9:8C:56:99:39:28:97:77:3D:ED:44"
       ]
     }
   },
@@ -15,7 +15,7 @@
       "namespace": "android_app",
       "package_name": "io.github.my_barber_salon.admin",
       "sha256_cert_fingerprints": [
-        "E6:54:2E:AB:0D:33:91:1E:F1:51:F1:79:8E:8C:B1:9E:5A:2C:1A:85:2F:ED:35:EB:5C:7C:4B:31:CE:30:E1:74"
+        "82:AF:26:0B:58:A2:40:2B:CE:DA:9C:9E:C5:99:45:CA:8D:55:3B:2F:FC:E3:6C:10:49:2E:8C:B5:27:57:EB:FC"
       ]
     }
   }
